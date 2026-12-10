@@ -74,6 +74,7 @@ import ttv.migami.jeg.init.ModEntities;
 import ttv.migami.jeg.item.GunItem;
 import ttv.migami.jeg.mixin.MobAccessor;
 import ttv.migami.jeg.util.LootUtils;
+import ttv.migami.jeg.util.MthCompat;
 
 /**
  * Utility that emulates the legacy Terror Phantom post-death raid event.
@@ -602,7 +603,7 @@ final class TerrorRaidManager {
         maintainRaidTargets(level, raid);
         refreshBossBarPlayers(level, raid);
         float progress = raid.computeProgress();
-        raid.bossBar.setProgress(Mth.clamp(progress, 0.0F, 1.0F));
+        raid.bossBar.setProgress(MthCompat.clamp(progress, 0.0F, 1.0F));
 
         int remaining = raid.activeMobIds.size();
         raid.bossBar.setName(Component.translatable("bossbar.jeg.terror_raid", raid.wavesSpawned, raid.totalWaves, remaining));

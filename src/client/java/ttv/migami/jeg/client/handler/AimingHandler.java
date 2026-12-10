@@ -6,6 +6,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import ttv.migami.jeg.item.GunItem;
 import ttv.migami.jeg.item.attachment.GunAttachments;
+import ttv.migami.jeg.util.MthCompat;
 
 /**
  * Lightweight ADS tracker for first-person render/FOV transforms.
@@ -61,7 +62,7 @@ public final class AimingHandler {
 
     public float getNormalisedAdsProgress(float partialTick) {
         float progress = Mth.lerp(partialTick, previousAim, currentAim) / MAX_AIM_PROGRESS;
-        return Mth.clamp(progress, 0.0F, 1.0F);
+        return MthCompat.clamp(progress, 0.0F, 1.0F);
     }
 
     public float getRenderAdsProgress() {

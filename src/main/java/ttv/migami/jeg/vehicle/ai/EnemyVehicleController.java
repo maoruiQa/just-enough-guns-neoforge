@@ -21,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
 import ttv.migami.jeg.vehicle.entity.base.VehicleInput;
 import ttv.migami.jeg.vehicle.data.subdata.VehicleType;
+import ttv.migami.jeg.util.MthCompat;
 
 public final class EnemyVehicleController {
     public static final String ENEMY_VEHICLE_TAG = "JEGEnemyVehicle";
@@ -509,7 +510,7 @@ public final class EnemyVehicleController {
         double altitude = altitudeAboveTerrain(vehicle);
         boolean climbingOut = altitude < Math.min(desiredAltitude - 4.0D, 18.0D);
         if (climbingOut) {
-            float levelPitch = Mth.clamp(-vehicle.getXRot() / 24.0F, -0.45F, 0.45F);
+            float levelPitch = MthCompat.clamp(-vehicle.getXRot() / 24.0F, -0.45F, 0.45F);
             vehicle.setAiVehicleInput(airInput(false, false, false, false, false, true, false, 0.0F, levelPitch));
             brain.airEvasionTicks = 0;
             return;
@@ -529,7 +530,7 @@ public final class EnemyVehicleController {
             yawDiff = vehicle.turnAiVehicleYawToward(desiredYaw, aiAirNoseTurnStep(kind));
         }
         float yawInputScale = faceTarget == null ? 42.0F : 3.33F;
-        float mouseX = Mth.clamp(yawDiff / yawInputScale, -1.0F, 1.0F);
+        float mouseX = MthCompat.clamp(yawDiff / yawInputScale, -1.0F, 1.0F);
         double altitudeError = desiredAltitude - altitude;
         boolean ascend = altitudeError > 3.0D || brain.airEvasionTicks > 0;
         boolean descend = altitudeError < -10.0D && brain.airEvasionTicks <= 0;
@@ -540,7 +541,7 @@ public final class EnemyVehicleController {
         if (brain.airEvasionTicks > 0) {
             desiredPitch = -8.0F;
         }
-        float mouseY = Mth.clamp((desiredPitch - vehicle.getXRot()) / 24.0F, -0.7F, 0.7F);
+        float mouseY = MthCompat.clamp((desiredPitch - vehicle.getXRot()) / 24.0F, -0.7F, 0.7F);
         vehicle.setAiVehicleInput(airInput(forward, brain.airEvasionTicks > 0, false, false, brake, ascend, descend, mouseX, mouseY));
     }
 
@@ -561,7 +562,7 @@ public final class EnemyVehicleController {
         float yaw = heading.horizontalDistance() < 1 ? vehicle.getYRot() : (float) -Math.toDegrees(Math.atan2(heading.x, heading.z));
         float yawError = Mth.wrapDegrees(yaw - vehicle.getYRot());
         float rotor = Math.max(vehicle.propellerSpeed(), 0.025F);
-        float mouseX = climbing ? 0 : Mth.clamp(yawError * 0.15F, -aiAirNoseTurnStep(kind), aiAirNoseTurnStep(kind))
+        float mouseX = climbing ? 0 : MthCompat.clamp(yawError * 0.15F, -aiAirNoseTurnStep(kind), aiAirNoseTurnStep(kind))
                 / ((float) engine.yawSpeed() * rotor * (vehicle.onGround() ? 0.1F : 2));
 
         // SW forward raises collective; translation comes from tilt. Backward invokes auto landing.
@@ -570,20 +571,20 @@ public final class EnemyVehicleController {
         Vec3 correction = desiredVelocity.subtract(velocity.multiply(1, 0, 1));
         Vec3 forward = vehicleForward(vehicle);
         Vec3 right = new Vec3(forward.z, 0, -forward.x);
-        float desiredPitch = (float) Mth.clamp(correction.dot(forward) * 45, -18, 18);
+        float desiredPitch = (float) MthCompat.clamp(correction.dot(forward) * 45, -18, 18);
         if (faceTarget != null && !climbing && !evading && Math.abs(yawError) < 12) {
-            float attackPitch = Mth.clamp((float) -Math.toDegrees(Math.atan2(heading.y, heading.horizontalDistance())), -18, 40);
-            desiredPitch = Mth.lerp((float) Mth.clamp((0.85 - velocity.horizontalDistance()) / 0.25, 0, 1), desiredPitch, attackPitch);
+            float attackPitch = MthCompat.clamp((float) -Math.toDegrees(Math.atan2(heading.y, heading.horizontalDistance())), -18, 40);
+            desiredPitch = Mth.lerp((float) MthCompat.clamp((0.85 - velocity.horizontalDistance()) / 0.25, 0, 1), desiredPitch, attackPitch);
         }
-        float mouseY = Mth.clamp((desiredPitch - vehicle.getXRot()) * 0.12F, -1.5F, 1.5F)
+        float mouseY = MthCompat.clamp((desiredPitch - vehicle.getXRot()) * 0.12F, -1.5F, 1.5F)
                 / (1.5F * (float) engine.pitchSpeed() * rotor);
-        float desiredRoll = (float) Mth.clamp(-correction.dot(right) * 45, -15, 15);
+        float desiredRoll = (float) MthCompat.clamp(-correction.dot(right) * 45, -15, 15);
         double predictedRoll = vehicle.roll() * 0.99F - engine.rollSpeed()
                 * (vehicle.steeringPower() + 0.25F * mouseX * rotor);
         float rollError = (float) (desiredRoll - predictedRoll);
-        double desiredVerticalSpeed = evading ? 0.25 : Mth.clamp((desiredAltitude - altitude) * 0.04, -0.25, 0.25);
+        double desiredVerticalSpeed = evading ? 0.25 : MthCompat.clamp((desiredAltitude - altitude) * 0.04, -0.25, 0.25);
         double liftAngle = Math.max(0.5, Math.cos(Math.toRadians(vehicle.getXRot())) * Math.cos(Math.toRadians(vehicle.roll())));
-        double desiredPower = Mth.clamp((0.06 + desiredVerticalSpeed * 0.15 - velocity.y * 0.10) / (engine.liftSpeed() * liftAngle), 0.025 / engine.liftSpeed(), 0.12);
+        double desiredPower = MthCompat.clamp((0.06 + desiredVerticalSpeed * 0.15 - velocity.y * 0.10) / (engine.liftSpeed() * liftAngle), 0.025 / engine.liftSpeed(), 0.12);
         boolean ascend = vehicle.enginePower() < desiredPower - 0.001;
         boolean descend = vehicle.enginePower() > desiredPower + 0.001;
         vehicle.setAiVehicleInput(airInput(false, false, rollError < -0.75F, rollError > 0.75F,
@@ -756,7 +757,7 @@ public final class EnemyVehicleController {
         float worldYaw = (float) -Math.toDegrees(Math.atan2(delta.x, delta.z));
         float turretYaw = Mth.wrapDegrees(vehicle.getYRot() - worldYaw);
         var turret = vehicle.vehicleData().defaults().turret();
-        float pitch = Mth.clamp((float) -Math.toDegrees(Math.atan2(delta.y, horizontal)), -turret.maxPitch(), -turret.minPitch());
+        float pitch = MthCompat.clamp((float) -Math.toDegrees(Math.atan2(delta.y, horizontal)), -turret.maxPitch(), -turret.minPitch());
         return new Aim(worldYaw, turretYaw, pitch);
     }
 
@@ -773,7 +774,7 @@ public final class EnemyVehicleController {
         var turret = vehicle.vehicleData().defaults().turret();
         float minPitch = origin != null && turret.enabled() ? -turret.maxPitch() : -80;
         float maxPitch = origin != null && turret.enabled() ? -turret.minPitch() : 80;
-        float pitch = Mth.clamp((float) -Math.toDegrees(Math.atan2(delta.y, horizontal)), minPitch, maxPitch);
+        float pitch = MthCompat.clamp((float) -Math.toDegrees(Math.atan2(delta.y, horizontal)), minPitch, maxPitch);
         return new Aim(worldYaw, turretYaw, pitch);
     }
 

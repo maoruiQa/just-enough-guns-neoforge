@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
@@ -37,6 +37,7 @@ import ttv.migami.jeg.item.attachment.GunAttachments;
 import ttv.migami.jeg.menu.AttachmentMenu;
 import ttv.migami.jeg.mixin.GuiGraphicsExtractorAccessor;
 import ttv.migami.jeg.network.ClientNetworkHandler;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 
 public final class AttachmentScreen extends AbstractContainerScreen<AttachmentMenu> {
     private static final Identifier TEXTURE = Reference.id("textures/gui/attachments.png");
@@ -103,18 +104,20 @@ public final class AttachmentScreen extends AbstractContainerScreen<AttachmentMe
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos - 71, this.topPos - 18, 203, 0, 32, 202, 256, 256);
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos - 71, this.topPos - 18, 203, 0, 32, 202, 256, 256);
         this.renderConfigButton(guiGraphics, mouseX, mouseY);
         this.renderMedalButton(guiGraphics);
         this.renderGunPreview(guiGraphics);
         this.renderAttachmentSlotIcons(guiGraphics);
-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractContents(guiGraphics);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         ItemStack gunStack = this.previewGunStack();
         if (gunStack.isEmpty()) {
             guiGraphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
@@ -126,8 +129,10 @@ public final class AttachmentScreen extends AbstractContainerScreen<AttachmentMe
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.extractTooltip(guiGraphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        super.extractRenderState(guiGraphics);
         this.extractAttachmentSlotTooltip(guiGraphics, mouseX, mouseY);
         this.extractConfigButtonTooltip(guiGraphics, mouseX, mouseY);
         this.extractThanksTooltip(guiGraphics, mouseX, mouseY);
@@ -161,9 +166,9 @@ public final class AttachmentScreen extends AbstractContainerScreen<AttachmentMe
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        return super.hasClickedOutside(mouseX, mouseY, left, top)
-                && !this.isMouseOverAttachmentPanel(mouseX, mouseY, left, top);
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return super.hasClickedOutside(mouseX, mouseY)
+                && !this.isMouseOverAttachmentPanel(mouseX, mouseY, this.leftPos, this.topPos);
     }
 
     private void renderGunPreview(GuiGraphicsExtractor guiGraphics) {
@@ -203,7 +208,7 @@ public final class AttachmentScreen extends AbstractContainerScreen<AttachmentMe
         }
         int x = this.configButtonX();
         int y = this.topPos + CONFIG_BUTTON_Y;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, CONFIG_BUTTON_U, CONFIG_BUTTON_V, CONFIG_BUTTON_SIZE, CONFIG_BUTTON_SIZE, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, CONFIG_BUTTON_U, CONFIG_BUTTON_V, CONFIG_BUTTON_SIZE, CONFIG_BUTTON_SIZE, 256, 256);
         if (this.isMouseOverConfigButton(mouseX, mouseY)) {
             guiGraphics.fill(x, y, x + CONFIG_BUTTON_SIZE, y + CONFIG_BUTTON_SIZE, 0x80FFFFFF);
         }
@@ -229,6 +234,11 @@ public final class AttachmentScreen extends AbstractContainerScreen<AttachmentMe
             return this.leftPos + this.font.width(this.title) + 11;
         }
         return this.leftPos + this.imageWidth - 17;
+    }
+
+    private Slot hoveredMenuSlot() {
+        SlotWidget widget = this.getHoveredSlot();
+        return widget == null ? null : widget.slot();
     }
 
     private boolean isMouseOverAttachmentPanel(double mouseX, double mouseY, int left, int top) {
@@ -274,15 +284,15 @@ public final class AttachmentScreen extends AbstractContainerScreen<AttachmentMe
             int x = this.leftPos + slot.x;
             int y = this.topPos + slot.y;
             if (!this.canPlaceAttachmentInSlot(slot)) {
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, SLOT_ICON_U, DISABLED_SLOT_ICON_V, SLOT_ICON_SIZE, SLOT_ICON_SIZE, 256, 256);
+                guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, SLOT_ICON_U, DISABLED_SLOT_ICON_V, SLOT_ICON_SIZE, SLOT_ICON_SIZE, 256, 256);
             } else if (slot.getItem().isEmpty()) {
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, SLOT_ICON_U, 16 + index * SLOT_ICON_SIZE, SLOT_ICON_SIZE, SLOT_ICON_SIZE, 256, 256);
+                guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, SLOT_ICON_U, 16 + index * SLOT_ICON_SIZE, SLOT_ICON_SIZE, SLOT_ICON_SIZE, 256, 256);
             }
         }
     }
 
     private void extractAttachmentSlotTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        Slot slot = this.hoveredSlot;
+        Slot slot = this.hoveredMenuSlot();
         int menuSlot = attachmentSlotIndex(slot);
         if (menuSlot < 0) {
             return;
@@ -311,7 +321,7 @@ public final class AttachmentScreen extends AbstractContainerScreen<AttachmentMe
         boolean enabled = GunAttachments.areMedalsEnabled(this.previewGunStack());
         int u = enabled ? MEDAL_ENABLED_U : MEDAL_DISABLED_U;
         int v = enabled ? MEDAL_ENABLED_V : MEDAL_DISABLED_V;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + MEDAL_BUTTON_X, this.topPos + MEDAL_BUTTON_Y, u, v, MEDAL_BUTTON_SIZE, MEDAL_BUTTON_SIZE, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + MEDAL_BUTTON_X, this.topPos + MEDAL_BUTTON_Y, u, v, MEDAL_BUTTON_SIZE, MEDAL_BUTTON_SIZE, 256, 256);
     }
 
     private void extractMedalButtonTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
@@ -336,7 +346,7 @@ public final class AttachmentScreen extends AbstractContainerScreen<AttachmentMe
         if (!slot.isActive()) {
             return false;
         }
-        if (slot != this.hoveredSlot || !slot.getItem().isEmpty()) {
+        if (slot != this.hoveredMenuSlot() || !slot.getItem().isEmpty()) {
             return true;
         }
         return this.isCarriedCompatible(slot);

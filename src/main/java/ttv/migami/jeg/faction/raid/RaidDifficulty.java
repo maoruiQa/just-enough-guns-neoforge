@@ -3,7 +3,6 @@ package ttv.migami.jeg.faction.raid;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -20,6 +19,7 @@ import ttv.migami.jeg.faction.GunMobValues;
 import ttv.migami.jeg.faction.GunnerProgression;
 import ttv.migami.jeg.item.BulletproofArmorItem;
 import ttv.migami.jeg.item.GunItem;
+import ttv.migami.jeg.util.MthCompat;
 
 /** Immutable per-raid snapshot. The save includes values, rather than re-reading config on recovery. */
 public record RaidDifficulty(int tier, int totalWaves, int waveBudget, int weaponTier,
@@ -32,7 +32,7 @@ public record RaidDifficulty(int tier, int totalWaves, int waveBudget, int weapo
     }
 
     public static RaidDifficulty forScore(double equipment, double timeProgress, int players) {
-        double score = Math.min(100, Mth.clamp(equipment, 0, 100) + 15 * Mth.clamp(timeProgress, 0, 1));
+        double score = Math.min(100, MthCompat.clamp(equipment, 0, 100) + 15 * MthCompat.clamp(timeProgress, 0, 1));
         int tier = Math.min(5, 1 + (int) (score / 20));
         int[] waves = {2, 3, 3, 4, 5};
         int[] budgets = {8, 12, 16, 20, 24};
@@ -111,8 +111,8 @@ public record RaidDifficulty(int tier, int totalWaves, int waveBudget, int weapo
         }
         double ballistic = .4 * bulletproofScore(player.getItemBySlot(EquipmentSlot.HEAD))
                 + .6 * bulletproofScore(player.getItemBySlot(EquipmentSlot.CHEST));
-        double protection = Mth.clamp(ballistic + 100 * (armor / 30 + toughness / 40), 0, 100);
-        return Mth.clamp(.7 * weapon + .3 * protection, 0, 100);
+        double protection = MthCompat.clamp(ballistic + 100 * (armor / 30 + toughness / 40), 0, 100);
+        return MthCompat.clamp(.7 * weapon + .3 * protection, 0, 100);
     }
 
     private static double bulletproofScore(ItemStack stack) {
@@ -139,7 +139,7 @@ public record RaidDifficulty(int tier, int totalWaves, int waveBudget, int weapo
         }
         // ponytail: unknown mod weapons use their public attack attributes; add mod adapters only for a proven mismatch.
         double damage = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).compute(Attributes.ATTACK_DAMAGE, 1, EquipmentSlot.MAINHAND);
-        return Double.isFinite(damage) ? 100 * Mth.clamp((damage - 1) / 10, 0, 1) : 0;
+        return Double.isFinite(damage) ? 100 * MthCompat.clamp((damage - 1) / 10, 0, 1) : 0;
     }
 
     /** Strong equipment and usable anti-vehicle weapons outweigh distance among visible targets. */

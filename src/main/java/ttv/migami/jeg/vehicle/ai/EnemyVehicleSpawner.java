@@ -15,6 +15,7 @@ import ttv.migami.jeg.Config;
 import ttv.migami.jeg.Reference;
 import ttv.migami.jeg.init.ModEntities;
 import ttv.migami.jeg.item.EnemyVehicleSpawnItem;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
 
 public final class EnemyVehicleSpawner {
@@ -170,7 +171,7 @@ public final class EnemyVehicleSpawner {
             return groundPos;
         }
         int altitude = "mi28".equals(vehicleId.getPath()) ? MI28_SPAWN_ALTITUDE : AH6_SPAWN_ALTITUDE;
-        int y = Mth.clamp(groundPos.getY() + altitude, level.getMinY() + 4, level.getMaxY() - 8);
+        int y = MthCompat.clamp(groundPos.getY() + altitude, level.getMinY() + 4, level.getMaxY() - 8);
         return new BlockPos(groundPos.getX(), y, groundPos.getZ());
     }
 

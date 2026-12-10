@@ -12,6 +12,12 @@ import ttv.migami.jeg.client.particle.GunMuzzleFlashParticle;
 import ttv.migami.jeg.client.particle.LaserParticle;
 import ttv.migami.jeg.client.particle.SmallExplosionParticle;
 import ttv.migami.jeg.init.ModParticleTypes;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
+import org.jspecify.annotations.Nullable;
 
 public final class ParticleFactoryRegistry {
     private ParticleFactoryRegistry() {}
@@ -38,5 +44,20 @@ public final class ParticleFactoryRegistry {
         registry.register(ModParticleTypes.SHELL_PARTICLE.get(), CasingParticle.Provider::new);
         registry.register(ModParticleTypes.SPECTRE_CASING_PARTICLE.get(), CasingParticle.Provider::new);
         registry.register(ModParticleTypes.CANNON_MUZZLE_FLARE.get(), CannonMuzzleFlareParticle.Provider::new);
+
+        // These types have had no client particle since the 26.x line. 26.4 requires a provider for every particle
+        // type, so they get one that spawns nothing, as before.
+        registry.register(ModParticleTypes.CONFETTI.get(), new NoParticle());
+        registry.register(ModParticleTypes.HIT_MARKER.get(), new NoParticle());
+        registry.register(ModParticleTypes.POPCORN.get(), new NoParticle());
+    }
+
+    /** Spawns nothing. One instance per particle type: the registry refuses the same provider object twice. */
+    private static final class NoParticle implements ParticleProvider<SimpleParticleType> {
+        @Override
+        public @Nullable Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z,
+                                                 double xAux, double yAux, double zAux, RandomSource random) {
+            return null;
+        }
     }
 }

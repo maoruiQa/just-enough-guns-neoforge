@@ -4,7 +4,7 @@ import net.minecraft.client.CameraType;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,6 +30,7 @@ import ttv.migami.jeg.init.ModItems;
 import ttv.migami.jeg.item.GuidedLauncherItem;
 import ttv.migami.jeg.network.ClientNetworkHandler;
 import ttv.migami.jeg.network.NetworkHandler;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.data.subdata.VehicleType;
 import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
 import ttv.migami.jeg.vehicle.util.VehicleMissileProfile;
@@ -491,7 +492,7 @@ public final class SpecialEquipmentClientEvents {
             Identifier frame = locked ? FRAME_LOCK : nearest ? FRAME_TARGET : FRAME;
             int x = Mth.floor(screen.x) - 12;
             int y = Mth.floor(screen.y) - 12;
-            g.blit(RenderPipelines.GUI_TEXTURED, frame, x, y, 0.0F, 0.0F, 24, 24, 24, 24, 24, 24);
+            g.blit(GuiPipeline.TEXTURED, frame, x, y, 0.0F, 0.0F, 24, 24, 24, 24, 24, 24);
         }
     }
 
@@ -503,16 +504,16 @@ public final class SpecialEquipmentClientEvents {
         int distance = Mth.floor(player.distanceTo(drone));
 
         // SW TV frame + center crosshair (stretch 256 texture to full GUI)
-        g.blit(RenderPipelines.GUI_TEXTURED, TV_FRAME, 0, 0, 0.0F, 0.0F, w, h, 256, 256, 256, 256);
-        g.blit(RenderPipelines.GUI_TEXTURED, DRONE_CROSSHAIR, x - 16, y - 16, 0.0F, 0.0F, 32, 32, 32, 32, 32, 32);
+        g.blit(GuiPipeline.TEXTURED, TV_FRAME, 0, 0, 0.0F, 0.0F, w, h, 256, 256, 256, 256);
+        g.blit(GuiPipeline.TEXTURED, DRONE_CROSSHAIR, x - 16, y - 16, 0.0F, 0.0F, 32, 32, 32, 32, 32, 32);
 
         // FOV scale bar
         int barX = x + 100;
         int barY = y - 64;
-        g.blit(RenderPipelines.GUI_TEXTURED, DRONE_FOV, barX, barY, 0.0F, 0.0F, 64, 129, 64, 129, 64, 129);
+        g.blit(GuiPipeline.TEXTURED, DRONE_FOV, barX, barY, 0.0F, 0.0F, 64, 129, 64, 129, 64, 129);
         float zoomT = (droneZoom - 1.0F) / 5.0F;
         int moveY = barY + Mth.floor((1.0F - zoomT) * 110.0F);
-        g.blit(RenderPipelines.GUI_TEXTURED, DRONE_FOV_MOVE, barX, moveY, 0.0F, 0.0F, 64, 16, 64, 16, 64, 129);
+        g.blit(GuiPipeline.TEXTURED, DRONE_FOV_MOVE, barX, moveY, 0.0F, 0.0F, 64, 16, 64, 16, 64, 129);
         g.text(minecraft.font, String.format("%.0fx", droneZoom), barX + 44, moveY + 4, 0xFFFFFFFF, false);
 
         int color = 0xFFFFFFFF;
@@ -566,7 +567,7 @@ public final class SpecialEquipmentClientEvents {
             if (screen == null) {
                 continue;
             }
-            g.blit(RenderPipelines.GUI_TEXTURED, FRAME, Mth.floor(screen.x) - 12, Mth.floor(screen.y) - 12, 0.0F, 0.0F, 24, 24, 24, 24, 24, 24);
+            g.blit(GuiPipeline.TEXTURED, FRAME, Mth.floor(screen.x) - 12, Mth.floor(screen.y) - 12, 0.0F, 0.0F, 24, 24, 24, 24, 24, 24);
         }
     }
 
@@ -579,11 +580,11 @@ public final class SpecialEquipmentClientEvents {
         int iy = Mth.floor(y);
         int iw = Math.max(1, Mth.floor(w));
         int ih = Math.max(1, Mth.floor(h));
-        g.blit(RenderPipelines.GUI_TEXTURED, texture, ix, iy, 0.0F, 0.0F, iw, ih, sourceSize, sourceSize, sourceSize, sourceSize);
+        g.blit(GuiPipeline.TEXTURED, texture, ix, iy, 0.0F, 0.0F, iw, ih, sourceSize, sourceSize, sourceSize, sourceSize);
     }
 
     private static void blitCentered(GuiGraphicsExtractor g, Identifier texture, int cx, int cy, int w, int h) {
-        g.blit(RenderPipelines.GUI_TEXTURED, texture, cx - w / 2, cy - h / 2, 0.0F, 0.0F, w, h, w, h, w, h);
+        g.blit(GuiPipeline.TEXTURED, texture, cx - w / 2, cy - h / 2, 0.0F, 0.0F, w, h, w, h, w, h);
     }
 
     /** FOV divisor when piloting drone (1 = no zoom). */
@@ -600,7 +601,7 @@ public final class SpecialEquipmentClientEvents {
         if (droneId < 0 || scrollY == 0.0D) {
             return false;
         }
-        droneZoom = Mth.clamp(droneZoom + (scrollY > 0.0D ? 1.0F : -1.0F), 1.0F, 6.0F);
+        droneZoom = MthCompat.clamp(droneZoom + (scrollY > 0.0D ? 1.0F : -1.0F), 1.0F, 6.0F);
         return true;
     }
 

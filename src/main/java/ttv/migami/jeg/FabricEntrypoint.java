@@ -69,7 +69,7 @@ public final class FabricEntrypoint implements ModInitializer {
 
         // Fabric-specific hooks.
         NetworkHandler.initCommon();
-        SpecialEquipmentDispenseBehaviors.register();
+        SpecialEquipmentDispenseBehaviors.TYPES.register(NeoForge.EVENT_BUS);
         FabricCreativeTabs.init();
         FabricRecipeUnlock.init();
         FabricEntityInit.init();

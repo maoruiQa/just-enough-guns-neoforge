@@ -12,7 +12,7 @@ public final class MagazineLoaderScreen extends AbstractContainerScreen<Magazine
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         int x = this.leftPos;
         int y = this.topPos;
         guiGraphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xDD20252B);
@@ -24,6 +24,6 @@ public final class MagazineLoaderScreen extends AbstractContainerScreen<Magazine
         if (progress > 0) {
             guiGraphics.fill(x + 79, y + 39, x + 79 + progress, y + 45, 0xFFE0B15A);
         }
-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractContents(guiGraphics);
     }
 }

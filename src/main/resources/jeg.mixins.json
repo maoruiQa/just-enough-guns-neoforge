@@ -44,6 +44,7 @@
     "LevelExtractorDroneMixin",
     "LivingEntityRendererVehicleMixin",
     "MinecraftVehicleHotbarMixin",
+    "MouseHandlerAccessor",
     "MouseHandlerVehicleMixin",
     "VehicleCameraMixin",
     "VehicleGameRendererMixin"

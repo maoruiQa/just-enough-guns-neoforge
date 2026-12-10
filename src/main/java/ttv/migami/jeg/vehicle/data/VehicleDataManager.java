@@ -7,7 +7,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import java.io.IOException;
-import net.minecraft.util.Mth;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -22,6 +21,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import ttv.migami.jeg.JustEnoughGuns;
 import ttv.migami.jeg.Reference;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.data.subdata.CameraPos;
 import ttv.migami.jeg.vehicle.data.subdata.CollisionLevel;
 import ttv.migami.jeg.vehicle.data.subdata.DamageModifierInfo;
@@ -183,9 +183,9 @@ public final class VehicleDataManager {
                 destroy,
                 new VehicleDamageProfile(
                         getBoolean(object, "superb_warfare_damage", fallback.damageProfile().superbWarfare()),
-                        Mth.clamp(getFloat(object, "self_hurt_percent", fallback.damageProfile().selfHurtPercent()), 0.0F, 1.0F),
+                        MthCompat.clamp(getFloat(object, "self_hurt_percent", fallback.damageProfile().selfHurtPercent()), 0.0F, 1.0F),
                         Math.max(0.0F, getFloat(object, "self_hurt_amount", fallback.damageProfile().selfHurtAmount())),
-                        Mth.clamp(getFloat(object, "directional_armor", fallback.damageProfile().directionalArmor()), 0.0F, 1.0F),
+                        MthCompat.clamp(getFloat(object, "directional_armor", fallback.damageProfile().directionalArmor()), 0.0F, 1.0F),
                         getBoolean(object, "apply_default_damage_modifiers", fallback.damageProfile().defaultImmunities()),
                         getBoolean(object, "has_low_health_warning", fallback.damageProfile().lowHealthWarning()),
                         Math.max(0.001F, getFloat(object, "mass", fallback.damageProfile().mass())))

@@ -59,7 +59,7 @@ public final class VehicleMenu extends AbstractContainerMenu {
         this.playerInventoryY = PLAYER_SLOT_Y + rowOffset;
 
         for (int slot = 0; slot < this.vehicleSlotCount; slot++) {
-            this.addSlot(new Slot(vehicleInventory, slot, VEHICLE_SLOT_X + slot % this.vehicleColumns * SLOT_SIZE, VEHICLE_SLOT_Y + slot / this.vehicleColumns * SLOT_SIZE) {
+            this.addSlot(new Slot(vehicleInventory, slot, VEHICLE_SLOT_X + slot % this.vehicleColumns * SLOT_SIZE, VEHICLE_SLOT_Y + slot / this.vehicleColumns * SLOT_SIZE, Slot.Section.CONTAINER) {
                 @Override public void setByPlayer(ItemStack stack) {
                     int before = this.getItem().getCount();
                     ItemStack previous = this.getItem().copy();
@@ -73,12 +73,12 @@ public final class VehicleMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, VEHICLE_SLOT_X + columnOffset + col * SLOT_SIZE, this.playerInventoryY + row * SLOT_SIZE));
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, VEHICLE_SLOT_X + columnOffset + col * SLOT_SIZE, this.playerInventoryY + row * SLOT_SIZE, Slot.Section.INVENTORY));
             }
         }
 
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, VEHICLE_SLOT_X + columnOffset + col * SLOT_SIZE, HOTBAR_SLOT_Y + rowOffset));
+            this.addSlot(new Slot(playerInventory, col, VEHICLE_SLOT_X + columnOffset + col * SLOT_SIZE, HOTBAR_SLOT_Y + rowOffset, Slot.Section.HOTBAR));
         }
     }
 

@@ -52,6 +52,9 @@ public class DeferredRegister<T> {
 
     @SuppressWarnings("unchecked")
     private Registry<T> resolveRegistry() {
+        if (registryKey == Registries.DISPENSE_BEHAVIOR_TYPE) {
+            return (Registry<T>) BuiltInRegistries.DISPENSE_BEHAVIOR_TYPE;
+        }
         if (registryKey == Registries.ITEM) {
             return (Registry<T>) BuiltInRegistries.ITEM;
         }

@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -86,6 +87,7 @@ import ttv.migami.jeg.init.ModParticleTypes;
 import ttv.migami.jeg.init.ModSounds;
 import ttv.migami.jeg.item.RepairToolItem;
 import ttv.migami.jeg.particle.CannonMuzzleFlareOption;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.block.entity.VehicleContainerBlockEntity;
 import ttv.migami.jeg.vehicle.ai.EnemyVehicleController;
 import ttv.migami.jeg.vehicle.data.DefaultVehicleData;
@@ -465,7 +467,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         if (Math.abs(yawDiff) < 0.001F) {
             return 0.0F;
         }
-        float step = Mth.clamp(yawDiff, -Math.abs(maxStep), Math.abs(maxStep));
+        float step = MthCompat.clamp(yawDiff, -Math.abs(maxStep), Math.abs(maxStep));
         if (this.setVehicleYawIfUnblocked(this.getYRot() + step)) {
             return Mth.wrapDegrees(desiredYaw - this.getYRot());
         }
@@ -708,7 +710,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         if (this.usesSwControls()) {
             var turret = this.vehicleData().defaults().turret();
             this.desiredTurretYaw = Mth.wrapDegrees(yaw);
-            this.desiredTurretPitch = Mth.clamp(pitch, -turret.maxPitch(), -turret.minPitch());
+            this.desiredTurretPitch = MthCompat.clamp(pitch, -turret.maxPitch(), -turret.minPitch());
             this.hasTurretTarget = turret.enabled();
             return;
         }
@@ -922,7 +924,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         if (!this.hasVehicleWeapons() || weapons.isEmpty()) {
             return -1;
         }
-        return Mth.clamp(this.entityData.get(DATA_SELECTED_WEAPON), 0, weapons.size() - 1);
+        return MthCompat.clamp(this.entityData.get(DATA_SELECTED_WEAPON), 0, weapons.size() - 1);
     }
 
     public int selectedVehicleWeaponIndex(Entity passenger) {
@@ -1668,7 +1670,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
             return 0.0D;
         }
         double speedRange = HELICOPTER_MAX_DESCENT_SPEED - HELICOPTER_SAFE_DESCENT_SPEED;
-        double t = speedRange <= 0.0D ? 1.0D : Mth.clamp((verticalImpactSpeed - HELICOPTER_SAFE_DESCENT_SPEED) / speedRange, 0.0D, 1.0D);
+        double t = speedRange <= 0.0D ? 1.0D : MthCompat.clamp((verticalImpactSpeed - HELICOPTER_SAFE_DESCENT_SPEED) / speedRange, 0.0D, 1.0D);
         return this.maxVehicleHealth() * HELICOPTER_VERTICAL_IMPACT_MAX_DAMAGE_RATIO * t * t;
     }
 
@@ -1684,7 +1686,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         }
         double fullDropSpeed = uncontrolled ? AIR_VEHICLE_UNCONTROLLED_FULL_DROP_SPEED : AIR_VEHICLE_CONTROLLED_FULL_DROP_SPEED;
         double speedRange = fullDropSpeed - damageThreshold;
-        double speedFactor = speedRange <= 0.0D ? 1.0D : Mth.clamp((verticalImpactSpeed - damageThreshold) / speedRange, 0.0D, 1.0D);
+        double speedFactor = speedRange <= 0.0D ? 1.0D : MthCompat.clamp((verticalImpactSpeed - damageThreshold) / speedRange, 0.0D, 1.0D);
         return VEHICLE_FALL_IMPACT_SAFE_DROP + (trackedFallDistance - VEHICLE_FALL_IMPACT_SAFE_DROP) * speedFactor;
     }
 
@@ -1783,8 +1785,8 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         }
         AABB box = this.getBoundingBox();
         double height = box.getYsize();
-        double lowerOffset = Mth.clamp(height * 0.45D, 0.75D, 1.35D);
-        double upperInset = Mth.clamp(height * 0.10D, 0.05D, 0.25D);
+        double lowerOffset = MthCompat.clamp(height * 0.45D, 0.75D, 1.35D);
+        double upperInset = MthCompat.clamp(height * 0.10D, 0.05D, 0.25D);
         double minY = Math.min(box.minY + lowerOffset, box.maxY - 0.15D);
         double maxY = Math.max(minY + 0.15D, box.maxY - upperInset);
         AABB bodyProbe = new AABB(box.minX, minY, box.minZ, box.maxX, Math.min(maxY, box.maxY), box.maxZ)
@@ -2159,7 +2161,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         }
         if (this.level().isClientSide() && !forceApply && !this.shouldRunClientPrediction()) {
             int lerpSteps = this.authoritativeVehicleStateSyncInterval(false);
-            super.lerpPositionAndRotationStep(lerpSteps > 0 ? lerpSteps : MOVING_DRIVER_STATE_SYNC_INTERVAL, x, y, z, yaw, pitch);
+            this.stepTowards(lerpSteps > 0 ? lerpSteps : MOVING_DRIVER_STATE_SYNC_INTERVAL, x, y, z, yaw, pitch);
             super.lerpMotion(new Vec3(motionX, motionY, motionZ));
             return;
         }
@@ -2184,15 +2186,16 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         }
     }
 
-    @Override
-    protected void lerpPositionAndRotationStep(int steps, double x, double y, double z, double yRot, double xRot) {
-        if (this.level().isClientSide()) {
-            VehicleType type = this.vehicleData().defaults().vehicleType();
-            if (type == VehicleType.LAND || type == VehicleType.BOAT || type == VehicleType.HELICOPTER) {
-                return;
-            }
-        }
-        super.lerpPositionAndRotationStep(steps, x, y, z, yRot, xRot);
+    /** One interpolation step towards the target, as Entity#lerpPositionAndRotationStep did before Minecraft 26.4 removed it. */
+    private void stepTowards(int stepsToTarget, double targetX, double targetY, double targetZ, double targetYRot, double targetXRot) {
+        double alpha = 1.0D / stepsToTarget;
+        double nextX = Mth.lerp(alpha, this.getX(), targetX);
+        double nextY = Mth.lerp(alpha, this.getY(), targetY);
+        double nextZ = Mth.lerp(alpha, this.getZ(), targetZ);
+        float nextYRot = (float) Mth.rotLerp(alpha, this.getYRot(), targetYRot);
+        float nextXRot = (float) Mth.lerp(alpha, this.getXRot(), targetXRot);
+        this.setPos(nextX, nextY, nextZ);
+        this.setRot(nextYRot, nextXRot);
     }
 
     @Override
@@ -2676,10 +2679,10 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
     private float weaponPitch(LivingEntity shooter) {
         if (this.usesSwControls()) {
             SeatInfo seat = this.seatForPassenger(shooter, this.getPassengers().indexOf(shooter));
-            return Mth.clamp(shooter.getXRot(), -seat.maxPitch(), -seat.minPitch());
+            return MthCompat.clamp(shooter.getXRot(), -seat.maxPitch(), -seat.minPitch());
         }
         SeatInfo seat = this.seatForPassenger(shooter, this.getPassengers().indexOf(shooter));
-        return Mth.clamp(shooter.getXRot(), seat.minPitch(), seat.maxPitch());
+        return MthCompat.clamp(shooter.getXRot(), seat.minPitch(), seat.maxPitch());
     }
 
     @Nullable
@@ -2820,7 +2823,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
             }
             DamageSource source = this.vehicleStrikeDamageSource();
             float hitDamage = this.vehicleData().defaults().damageProfile().superbWarfare()
-                    ? (float) (80 * Math.pow(Math.max(0, speed - .3D), 2) * Mth.clamp(this.getBoundingBox().getSize() / target.getBoundingBox().getSize(), .25D, 4.0D)) : damage;
+                    ? (float) (80 * Math.pow(Math.max(0, speed - .3D), 2) * MthCompat.clamp(this.getBoundingBox().getSize() / target.getBoundingBox().getSize(), .25D, 4.0D)) : damage;
             target.hurt(source, hitDamage);
             GunnerFriendlyFireEvents.clearFriendlyVehicleStrikeTargetAfterDamage(target, source);
             damaged = true;
@@ -2873,7 +2876,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         boolean sw = this.vehicleData().defaults().damageProfile().superbWarfare();
         double impact = Math.max(0.0D, relativeSpeed - .3D);
         float targetDamage = sw ? (float) (60 * impact * impact) : this.vehicleImpactDamage(relativeSpeed, 0.0D);
-        float selfDamage = sw ? (float) (40 * impact * impact * Mth.clamp(target.vehicleData().defaults().damageProfile().mass()
+        float selfDamage = sw ? (float) (40 * impact * impact * MthCompat.clamp(target.vehicleData().defaults().damageProfile().mass()
                 / this.vehicleData().defaults().damageProfile().mass(), .25F, 4.0F))
                 : this.vehicleImpactDamage(relativeSpeed, 0.0D) * VEHICLE_COLLISION_SELF_DAMAGE_MULTIPLIER;
         boolean targetDamaged = targetDamage > 0.0F && target.hurtVehicleStrikeWithArmor(this.vehicleStrikeDamageSource(), targetDamage);
@@ -3008,7 +3011,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
             return;
         }
         Vec3 impulse = this.getDeltaMovement().subtract(before);
-        double scale = Mth.clamp(VEHICLE_EXPLOSION_KNOCKBACK_REFERENCE_MASS / this.vehicleCollisionMass(),
+        double scale = MthCompat.clamp(VEHICLE_EXPLOSION_KNOCKBACK_REFERENCE_MASS / this.vehicleCollisionMass(),
                 VEHICLE_EXPLOSION_KNOCKBACK_MIN_SCALE,
                 VEHICLE_EXPLOSION_KNOCKBACK_MAX_SCALE);
         this.setDeltaMovement(before.add(impulse.scale(scale)));
@@ -3211,9 +3214,9 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
             case NONE -> 0.0F;
         };
         if (this.vehicleData().defaults().vehicleType() == VehicleType.HELICOPTER) {
-            return baseDamage * (float) Mth.clamp((speed - 0.12D) / 0.18D, 0.6D, 3.0D);
+            return baseDamage * (float) MthCompat.clamp((speed - 0.12D) / 0.18D, 0.6D, 3.0D);
         }
-        return baseDamage * (float) Mth.clamp(speed / 0.35D, 0.35D, 1.5D);
+        return baseDamage * (float) MthCompat.clamp(speed / 0.35D, 0.35D, 1.5D);
     }
 
     private void tryDeployDecoy(ServerPlayer player) {
@@ -3791,7 +3794,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         if (!this.hasVehicleWeapons() || weapons.isEmpty()) {
             return null;
         }
-        int index = Mth.clamp(this.entityData.get(DATA_SELECTED_WEAPON), 0, weapons.size() - 1);
+        int index = MthCompat.clamp(this.entityData.get(DATA_SELECTED_WEAPON), 0, weapons.size() - 1);
         return weapons.get(index);
     }
 
@@ -4025,7 +4028,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
     }
 
     private float seatBoundViewPitch(Entity passenger, SeatInfo seat, float partialTick) {
-        return Mth.clamp(passenger.getViewXRot(partialTick), seat.minPitch(), seat.maxPitch());
+        return MthCompat.clamp(passenger.getViewXRot(partialTick), seat.minPitch(), seat.maxPitch());
     }
 
     @Nullable
@@ -4579,7 +4582,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
             return velocity;
         }
         double maxForwardSpeed = engine.maxForwardSpeed() * mobility;
-        double targetSpeed = Math.min(SPEEDBOAT_WATER_CRUISE_SPEED, maxForwardSpeed) * Mth.clamp(this.enginePower, 0.0D, 1.0D);
+        double targetSpeed = Math.min(SPEEDBOAT_WATER_CRUISE_SPEED, maxForwardSpeed) * MthCompat.clamp(this.enginePower, 0.0D, 1.0D);
         if (targetSpeed <= 1.0E-5D) {
             return velocity;
         }
@@ -4910,7 +4913,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         boolean hasEnergy = !consumeEnergy || this.hasEngineEnergy(engine, engineEnergyActive);
         boolean hasPlayerPassenger = this.hasPlayerPassenger();
         double altitude = this.helicopterAltitudeFromGround();
-        double altitudeLimitFactor = Mth.clamp((HELICOPTER_ALTITUDE_LIMIT + HELICOPTER_ALTITUDE_SOFT_ZONE - altitude) / HELICOPTER_ALTITUDE_SOFT_ZONE, 0.0D, 1.0D);
+        double altitudeLimitFactor = MthCompat.clamp((HELICOPTER_ALTITUDE_LIMIT + HELICOPTER_ALTITUDE_SOFT_ZONE - altitude) / HELICOPTER_ALTITUDE_SOFT_ZONE, 0.0D, 1.0D);
         boolean altitudeLimited = altitudeLimitFactor <= 0.0D;
         boolean lowHealthDescent = this.isLowHealthDecayActive();
         boolean forcedDescent = !this.onGround() && (pilot == null || !hasEnergy || lowHealthDescent);
@@ -4943,7 +4946,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
             velocity = velocity.multiply(0.8D, 1.0D, 0.8D);
         } else {
             this.setRoll(this.roll() * (back ? 0.9F : 0.99F));
-            float drag = (float) Mth.clamp(0.95F - 0.015F * velocity.length(), 0.5F, 0.99F);
+            float drag = (float) MthCompat.clamp(0.95F - 0.015F * velocity.length(), 0.5F, 0.99F);
             velocity = velocity.add(this.horizontalDirection(this.getYRot()).scale((this.getXRot() < 0.0F ? -0.035D : this.getXRot() > 0.0F ? 0.035D : 0.0D) * velocity.length()));
             velocity = velocity.multiply(drag, 0.95D, drag);
         }
@@ -4975,13 +4978,13 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
                     float mousePitch = this.input.mouseY();
                     float mouseYaw = this.input.mouseX();
                     this.xRotO = this.getXRot();
-                    this.setXRot(Mth.clamp(this.getXRot() + (this.onGround() ? 0.0F : 1.5F) * (float) pitchSpeed * mousePitch * currentRotorSpeed, -50.0F, 40.0F));
+                    this.setXRot(MthCompat.clamp(this.getXRot() + (this.onGround() ? 0.0F : 1.5F) * (float) pitchSpeed * mousePitch * currentRotorSpeed, -50.0F, 40.0F));
                     this.setRoll((float) (this.roll() - rollSpeed * (this.wheelSteering + (this.onGround() ? 0.0D : 0.25D) * mouseYaw * currentRotorSpeed)));
                 }
 
                 float mouseYaw = this.input.mouseX();
                 this.yRotO = this.getYRot();
-                this.setYRot(this.getYRot() + (float) (yawSpeed * Mth.clamp((this.onGround() ? 0.1D : 2.0D) * mouseYaw * currentRotorSpeed + (this.isSubEngineDamaged() ? 25.0D : 0.0D) * currentRotorSpeed, -10.0D, 10.0D)));
+                this.setYRot(this.getYRot() + (float) (yawSpeed * MthCompat.clamp((this.onGround() ? 0.1D : 2.0D) * mouseYaw * currentRotorSpeed + (this.isSubEngineDamaged() ? 25.0D : 0.0D) * currentRotorSpeed, -10.0D, 10.0D)));
                 this.updateVehicleBoundingBox();
             }
 
@@ -5126,7 +5129,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
             velocity = new Vec3(horizontalVelocity.x, velocity.y, horizontalVelocity.z);
         }
 
-        this.moveHelicopter(new Vec3(velocity.x, Mth.clamp(velocity.y, -HELICOPTER_MAX_DESCENT_SPEED, 0.45D), velocity.z));
+        this.moveHelicopter(new Vec3(velocity.x, MthCompat.clamp(velocity.y, -HELICOPTER_MAX_DESCENT_SPEED, 0.45D), velocity.z));
         this.warnHelicopterDangerousDescent(forcedDescent, altitude);
     }
 
@@ -5507,9 +5510,9 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         this.selectedWeaponSlotBySeat.clear();
         this.entityData.set(DATA_VEHICLE_ID, input.getStringOr(TAG_VEHICLE_ID, this.entityData.get(DATA_VEHICLE_ID)));
         float health = input.getFloatOr(TAG_HEALTH, this.maxVehicleHealth());
-        this.entityData.set(DATA_HEALTH, Mth.clamp(health, 0.0F, this.maxVehicleHealth()));
+        this.entityData.set(DATA_HEALTH, MthCompat.clamp(health, 0.0F, this.maxVehicleHealth()));
         int energy = input.getIntOr(TAG_ENERGY, this.maxVehicleEnergy());
-        this.entityData.set(DATA_ENERGY, Mth.clamp(energy, 0, this.maxVehicleEnergy()));
+        this.entityData.set(DATA_ENERGY, MthCompat.clamp(energy, 0, this.maxVehicleEnergy()));
         this.repairCooldown = input.getIntOr(TAG_REPAIR_COOLDOWN, 0);
         this.entityData.set(DATA_SELECTED_WEAPON, this.readSelectedWeapon(input));
         this.readSelectedWeaponsBySeat(input);
@@ -5556,7 +5559,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         if (weaponCount <= 0) {
             return 0;
         }
-        return Mth.clamp(input.getIntOr(TAG_SELECTED_WEAPON, 0), 0, weaponCount - 1);
+        return MthCompat.clamp(input.getIntOr(TAG_SELECTED_WEAPON, 0), 0, weaponCount - 1);
     }
 
     private void readSelectedWeaponsBySeat(ValueInput input) {
@@ -5792,7 +5795,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
 
         if (!(source.getDirectEntity() instanceof BulletEntity bullet)) {
             if (source.is(ModDamageTypes.VEHICLE_STRIKE)) {
-                float armorMultiplier = Mth.clamp(1.05F - armor.rating() * 0.07F, 0.32F, 1.05F);
+                float armorMultiplier = MthCompat.clamp(1.05F - armor.rating() * 0.07F, 0.32F, 1.05F);
                 return new ArmorHit(amount * armorMultiplier, true);
             }
             // Explosions (missile blast / rocket HE splash path): no ballistic AP; damage_modifiers handle HE.
@@ -5800,7 +5803,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
             boolean hasSwRules = !this.vehicleData().defaults().damageModifier().rules().isEmpty();
             boolean explosion = source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION);
             if (explosion && !hasSwRules) {
-                float armorMultiplier = Mth.clamp(1.05F - armor.rating() * 0.07F, 0.32F, 1.05F);
+                float armorMultiplier = MthCompat.clamp(1.05F - armor.rating() * 0.07F, 0.32F, 1.05F);
                 return new ArmorHit(amount * armorMultiplier, true);
             }
             return new ArmorHit(amount, true);
@@ -5853,7 +5856,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         if (assignedSeat >= 0 && assignedSeat < seatCount) {
             return assignedSeat;
         }
-        return Mth.clamp(fallbackIndex, 0, Math.max(0, seatCount - 1));
+        return MthCompat.clamp(fallbackIndex, 0, Math.max(0, seatCount - 1));
     }
 
     public int getSeatIndex(Entity passenger) {
@@ -6077,7 +6080,10 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
             living.fallDistance = 0.0F;
         }
         super.removePassenger(passenger);
-        if (!preserveSeatAssignment) {
+        // The client's seats mirror the server, which resends them after every change. Vanilla clients eject and re-add
+        // every passenger when the passenger list arrives, and 26.4 sends that list after the entity tick, so dropping
+        // the seat here would undo seats the server had already sent.
+        if (!preserveSeatAssignment && !this.level().isClientSide()) {
             this.seatAssignments.remove(passenger.getUUID());
         }
         this.syncSeatAssignments();
@@ -6280,8 +6286,8 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         float damage = this.isTurretDamaged() ? 0.2F : 1.0F;
         float pitchSpeed = turret.pitchTurnSpeed() * damage;
         float yawSpeed = turret.yawTurnSpeed() * damage;
-        this.entityData.set(DATA_TURRET_YAW, this.turretYaw() + Mth.clamp(0.9F * Mth.wrapDegrees(this.desiredTurretYaw - this.turretYaw()), -yawSpeed, yawSpeed));
-        this.entityData.set(DATA_TURRET_PITCH, Mth.clamp(this.turretPitch() + Mth.clamp(0.95F * Mth.wrapDegrees(this.desiredTurretPitch - this.turretPitch()), -pitchSpeed, pitchSpeed), -turret.maxPitch(), -turret.minPitch()));
+        this.entityData.set(DATA_TURRET_YAW, this.turretYaw() + MthCompat.clamp(0.9F * Mth.wrapDegrees(this.desiredTurretYaw - this.turretYaw()), -yawSpeed, yawSpeed));
+        this.entityData.set(DATA_TURRET_PITCH, MthCompat.clamp(this.turretPitch() + MthCompat.clamp(0.95F * Mth.wrapDegrees(this.desiredTurretPitch - this.turretPitch()), -pitchSpeed, pitchSpeed), -turret.maxPitch(), -turret.minPitch()));
     }
 
     public float swBarrelModelPitch(float partialTick) {
@@ -6289,7 +6295,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         float r = (Math.abs(yaw) - 90.0F) / 90.0F;
         float r2 = Math.abs(yaw) <= 90.0F ? yaw / 90.0F : yaw < 0 ? -(180.0F + yaw) / 90.0F : (180.0F - yaw) / 90.0F;
         var turret = this.vehicleData().defaults().turret();
-        return Mth.clamp(-this.turretPitch(partialTick) - r * Mth.lerp(partialTick, this.xRotO, this.getXRot()) - r2 * this.roll(partialTick), turret.minPitch(), turret.maxPitch());
+        return MthCompat.clamp(-this.turretPitch(partialTick) - r * Mth.lerp(partialTick, this.xRotO, this.getXRot()) - r2 * this.roll(partialTick), turret.minPitch(), turret.maxPitch());
     }
 
     public void clampSwPassengerView(Entity passenger) {
@@ -6300,7 +6306,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         float bodyYaw = this.getYRot() + seat.orientation();
         if (!seat.canRotateBody()) {
             float relative = Mth.wrapDegrees(passenger.getYRot() - bodyYaw);
-            float correction = Mth.clamp(relative, seat.minYaw(), seat.maxYaw()) - relative;
+            float correction = MthCompat.clamp(relative, seat.minYaw(), seat.maxYaw()) - relative;
             passenger.setYRot(passenger.getYRot() + correction);
             passenger.yRotO += correction;
         }
@@ -6309,7 +6315,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         float r2 = Math.abs(a) <= 90.0F ? a / 90.0F : a < 0 ? -(180.0F + a) / 90.0F : (180.0F - a) / 90.0F;
         float pitch = Mth.wrapDegrees(passenger.getXRot());
         float offset = r * this.getXRot() + r2 * this.roll();
-        float correction = Mth.clamp(pitch, -seat.maxPitch() - offset, -seat.minPitch() - offset) - pitch;
+        float correction = MthCompat.clamp(pitch, -seat.maxPitch() - offset, -seat.minPitch() - offset) - pitch;
         passenger.setXRot(passenger.getXRot() + correction);
         passenger.xRotO += correction;
         if (!seat.canRotateBody()) passenger.setYBodyRot(turret ? this.getYRot() - this.turretYaw() + seat.orientation() : bodyYaw);
@@ -6362,7 +6368,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
     private double swMotionAngle(Vec3 movement) {
         Vec3 a = movement.multiply(1, 0, 1).normalize();
         Vec3 b = this.getViewVector(1).multiply(1, 0, 1).normalize();
-        return Math.toDegrees(Math.acos(Mth.clamp(a.dot(b), -1.0D, 1.0D)));
+        return Math.toDegrees(Math.acos(MthCompat.clamp(a.dot(b), -1.0D, 1.0D)));
     }
 
     private void tickSwSurfaceMovement(EngineInfo engine, boolean ship, boolean consumeEnergy) {
@@ -6410,7 +6416,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         this.wheelSteering += steering * engine.steeringSpeed() * (ship || track && !backwardInput ? -1 : 1);
         this.wheelSteering *= track ? Math.max(0.76F - 0.1F * velocity.horizontalDistance(), 0.3D)
                 : Math.max(0.78F - 0.25F * velocity.horizontalDistance(), 0.1D);
-        this.rudder = Mth.clamp(this.rudder - this.wheelSteering, -0.8D, 0.8D) * 0.75F;
+        this.rudder = MthCompat.clamp(this.rudder - this.wheelSteering, -0.8D, 0.8D) * 0.75F;
         double signedSpeed = velocity.dot(this.getViewVector(1));
         this.animateSwWheels(engine, velocity, track);
         double yaw = this.getYRot();
@@ -6450,7 +6456,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
         if (this.onGround()) velocity = velocity.multiply(0.8D, 1, 0.8D);
         else {
             this.setRoll(this.roll() * (back ? 0.9F : 0.99F));
-            float drag = (float) Mth.clamp(0.95F - 0.015D * velocity.length() + 0.02F * Math.abs(90 - this.swMotionAngle(velocity)) / 90, 0.01D, 0.99D);
+            float drag = (float) MthCompat.clamp(0.95F - 0.015D * velocity.length() + 0.02F * Math.abs(90 - this.swMotionAngle(velocity)) / 90, 0.01D, 0.99D);
             velocity = velocity.add(this.getViewVector(1).scale((this.getXRot() < 0 ? -0.035D : this.getXRot() > 0 ? 0.035D : 0) * velocity.length())).multiply(drag, 0.95D, drag);
         }
         boolean hasEnergy = this.hasEngineEnergy(engine, true) && (this.maxVehicleEnergy() <= 0 || this.vehicleEnergy() > 0);
@@ -6481,7 +6487,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
                     this.setXRot((float) (this.getXRot() + (this.onGround() ? 0 : 1.5F) * pitchSpeed * this.input.mouseY() * rotor));
                     this.setRoll((float) (this.roll() - rollSpeed * (this.wheelSteering + (this.onGround() ? 0 : 0.25F) * this.input.mouseX() * rotor)));
                 }
-                this.setYRot((float) (this.getYRot() + yawSpeed * Mth.clamp((this.onGround() ? 0.1F : 2) * this.input.mouseX() * rotor + (this.isSubEngineDamaged() ? 25 : 0) * rotor, -10, 10)));
+                this.setYRot((float) (this.getYRot() + yawSpeed * MthCompat.clamp((this.onGround() ? 0.1F : 2) * this.input.mouseX() * rotor + (this.isSubEngineDamaged() ? 25 : 0) * rotor, -10, 10)));
                 if (landing != null && !this.onGround()) {
                     velocity = velocity.multiply(0.975D, 0.99D, 0.975D);
                     Vec3 horizontal = landing.subtract(this.position()).multiply(1, 0, 1);
@@ -6509,7 +6515,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
                 if (this.engineStartOver && (down || back)) this.enginePower = Math.max(this.enginePower - 0.001F * engine.decrement() * Math.min(++this.holdPowerTick, 5), this.onGround() ? 0 : (down ? 0.0225F : 0.055F) / engine.liftSpeed());
                 if (this.engineStart && !this.engineStartOver) this.enginePower = Math.min(this.enginePower + 0.0012F * engine.increment(), 0.045F);
                 if (!(up || down || back) && this.engineStartOver) {
-                    if (hover) this.enginePower = Mth.clamp(this.enginePower - 0.01D * velocity.y, 0, 0.12D);
+                    if (hover) this.enginePower = MthCompat.clamp(this.enginePower - 0.01D * velocity.y, 0, 0.12D);
                     else this.enginePower = velocity.y < 0 ? Math.min(this.enginePower + 0.0002F, 0.12F) : Math.max(this.enginePower - (this.onGround() ? 0.00005F : 0.0002F), 0);
                     this.holdPowerTick = 0;
                 }
@@ -6561,7 +6567,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
                 if (this.level().getBlockState(pos.above()).canOcclude()) pos = pos.above();
                 var shape = this.level().getBlockState(pos).getCollisionShape(this.level(),pos);
                 double height = !shape.isEmpty() ? p.y - shape.max(Direction.Axis.Y) - pos.getY()
-                        : hit.getType() == HitResult.Type.BLOCK && this.level().noCollision(new AABB(p,p)) ? Mth.clamp(p.y - hit.getLocation().y,0,20) : 0;
+                        : hit.getType() == HitResult.Type.BLOCK && this.level().noCollision(new AABB(p,p)) ? MthCompat.clamp(p.y - hit.getLocation().y,0,20) : 0;
                 AABB bounds = this.getBoundingBox();
                 Vec3 origin = this.position();
                 var support = this.level().findSupportingBlock(this, new AABB(bounds.minX,bounds.minY - 1.0E-6D,bounds.minZ,bounds.maxX,bounds.minY,bounds.maxZ));
@@ -6597,7 +6603,7 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
             case TURRET -> this.entityData.get(DATA_TURRET_HEALTH);
             default -> this.vehicleHealth() / Math.max(1.0F, this.maxVehicleHealth()) * PART_MAX_HEALTH;
         };
-        return Mth.clamp(health / PART_MAX_HEALTH, 0, 1);
+        return MthCompat.clamp(health / PART_MAX_HEALTH, 0, 1);
     }
 
     /** Snap control poses alongside teleports and forced server corrections. */
@@ -6621,11 +6627,11 @@ public class VehicleEntity extends Entity implements MenuProvider, ExtendedMenuP
 
     private void animateSwWheels(EngineInfo engine, Vec3 velocity, boolean track) {
         double speed = velocity.dot(this.getViewVector(1));
-        double differential = Mth.clamp(engine.wheelDifferential() * this.wheelSteering, -5, 5);
+        double differential = MthCompat.clamp(engine.wheelDifferential() * this.wheelSteering, -5, 5);
         this.swMotionAnimation[0] += (float) (-engine.wheelRotSpeed() * speed + (track ? differential : -differential * velocity.length()));
         this.swMotionAnimation[1] += (float) (-engine.wheelRotSpeed() * speed + (track ? -differential : differential * velocity.length()));
         if (track) {
-            double offset = Mth.clamp(engine.trackDifferential() * Math.PI * this.wheelSteering, -5, 5);
+            double offset = MthCompat.clamp(engine.trackDifferential() * Math.PI * this.wheelSteering, -5, 5);
             this.swMotionAnimation[2] += (float) (-engine.trackRotSpeed() * Math.PI * speed + offset);
             this.swMotionAnimation[3] += (float) (-engine.trackRotSpeed() * Math.PI * speed - offset);
         }

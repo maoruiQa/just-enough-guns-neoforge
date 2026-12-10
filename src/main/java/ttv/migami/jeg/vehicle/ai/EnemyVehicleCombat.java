@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import ttv.migami.jeg.Config;
 import ttv.migami.jeg.faction.raid.RaidDifficulty;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
 
 /** Server-authoritative attack rounds, shared by all seats of an enemy vehicle. */
@@ -27,7 +28,7 @@ public final class EnemyVehicleCombat {
         }
 
         public static Settings forTarget(double pressure, boolean explosive, boolean unguidedHeavy) {
-            double q = Double.isFinite(pressure) ? Mth.clamp(pressure, 0, 1) : 0;
+            double q = Double.isFinite(pressure) ? MthCompat.clamp(pressure, 0, 1) : 0;
             // A spawned vehicle always has a combat baseline; equipment mainly tightens its aim.
             double tempo = Math.max(.4, q);
             if (explosive) return new Settings((int) Math.round(80 - 30 * tempo), 20,
@@ -150,7 +151,7 @@ public final class EnemyVehicleCombat {
         float yaw = (float) -Math.toDegrees(Math.atan2(delta.x, delta.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(delta.y, delta.horizontalDistance()));
         var turret = vehicle.vehicleData().defaults().turret();
-        vehicle.setAiTurretAim(Mth.wrapDegrees(vehicle.getYRot() - yaw), Mth.clamp(pitch, -turret.maxPitch(), -turret.minPitch()));
+        vehicle.setAiTurretAim(Mth.wrapDegrees(vehicle.getYRot() - yaw), MthCompat.clamp(pitch, -turret.maxPitch(), -turret.minPitch()));
         shooter.setYRot(yaw);
         shooter.setYHeadRot(yaw);
         shooter.yBodyRot = yaw;

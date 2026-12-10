@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
+import ttv.migami.jeg.util.MthCompat;
 
 public record GunStats(
         Identifier id,
@@ -95,7 +95,7 @@ public record GunStats(
         if (projectileAmount > 1) {
             base += (projectileAmount - 1) * 0.02F;
         }
-        base += Mth.clamp(spread / 45.0F, 0.0F, 0.15F);
+        base += MthCompat.clamp(spread / 45.0F, 0.0F, 0.15F);
         return Math.min(0.6F, base);
     }
 }

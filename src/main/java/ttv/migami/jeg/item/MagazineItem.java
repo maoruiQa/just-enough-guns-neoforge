@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,6 +20,7 @@ import ttv.migami.jeg.Reference;
 import ttv.migami.jeg.init.ModDataComponents;
 import ttv.migami.jeg.init.ModSounds;
 import ttv.migami.jeg.util.HudMessageHelper;
+import ttv.migami.jeg.util.MthCompat;
 
 public final class MagazineItem extends Item {
     private static final Identifier ECHO_SHARD_ID = Identifier.fromNamespaceAndPath("minecraft", "echo_shard");
@@ -202,7 +202,7 @@ public final class MagazineItem extends Item {
     }
 
     public int getAmmoCount(ItemStack stack) {
-        return Mth.clamp(stack.getOrDefault(ModDataComponents.MAGAZINE_AMMO_COUNT.get(), 0), 0, type.capacity());
+        return MthCompat.clamp(stack.getOrDefault(ModDataComponents.MAGAZINE_AMMO_COUNT.get(), 0), 0, type.capacity());
     }
 
     public int getCapacity() {

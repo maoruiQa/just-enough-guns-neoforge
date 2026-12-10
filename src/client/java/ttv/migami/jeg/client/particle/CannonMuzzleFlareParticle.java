@@ -7,8 +7,8 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.Mth;
 import ttv.migami.jeg.particle.CannonMuzzleFlareOption;
+import ttv.migami.jeg.util.MthCompat;
 
 public final class CannonMuzzleFlareParticle extends ExplodeParticle {
     private final SpriteSet sprites;
@@ -61,7 +61,7 @@ public final class CannonMuzzleFlareParticle extends ExplodeParticle {
     public void tick() {
         super.tick();
         if (!this.removed) {
-            this.setSprite(this.sprites.get(Mth.clamp((this.age / this.animationSpeed) % 12 + 1, 0, 12), 12));
+            this.setSprite(this.sprites.get(MthCompat.clamp((this.age / this.animationSpeed) % 12 + 1, 0, 12), 12));
         }
         this.quadSize += this.sizeAdd;
         this.alpha *= this.fade;

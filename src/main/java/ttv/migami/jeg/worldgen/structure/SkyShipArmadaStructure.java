@@ -122,7 +122,7 @@ public class SkyShipArmadaStructure extends Structure {
             for (int dz = -TERRAIN_SAMPLE_RADIUS; dz <= TERRAIN_SAMPLE_RADIUS; dz += TERRAIN_STEP) {
                 int x = origin.getX() + dx;
                 int z = origin.getZ() + dz;
-                int height = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, accessor, context.randomState());
+                int height = generator.getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, accessor, context.randomState());
                 if (height > maxHeight) {
                     maxHeight = height;
                 }

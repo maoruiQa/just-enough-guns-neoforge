@@ -3,8 +3,10 @@ package ttv.migami.jeg.vehicle.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
 import ttv.migami.jeg.vehicle.util.VehicleSoundHelper;
+import ttv.migami.jeg.mixin.MouseHandlerAccessor;
 
 public final class VehicleClientState {
     private static int vehicleId = -1;
@@ -36,7 +38,7 @@ public final class VehicleClientState {
         if (vehicleId != vehicle.getId() || seatIndex != seat) {
             clear();
             var mouse = Minecraft.getInstance().mouseHandler;
-            syncMousePosition(mouse.xpos(), mouse.ypos());
+            syncMousePosition(((MouseHandlerAccessor) mouse).jeg$getXpos(), ((MouseHandlerAccessor) mouse).jeg$getYpos());
         }
         seatIndex = seat;
         vehicleId = vehicle.getId();
@@ -206,7 +208,7 @@ public final class VehicleClientState {
         cameraDistanceLerp = Mth.lerp(times, cameraDistanceLerp, cameraDistance);
     }
 
-    public static void scrollCamera(double amount) { cameraDistance = Mth.clamp(cameraDistance - amount, -3, 8); }
+    public static void scrollCamera(double amount) { cameraDistance = MthCompat.clamp(cameraDistance - amount, -3, 8); }
     public static double cameraDistance() { return cameraDistanceLerp; }
     public static double freeYaw() { return freeYaw; }
     public static double freePitch() { return freePitch; }

@@ -49,19 +49,19 @@ public final class MagazineLoaderMenu extends AbstractContainerMenu {
         this.data = data;
         this.access = access;
 
-        this.addSlot(new Slot(container, SLOT_AMMO, 56, 17) {
+        this.addSlot(new Slot(container, SLOT_AMMO, 56, 17, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return MagazineLoaderBlockEntity.isAmmo(stack);
             }
         });
-        this.addSlot(new Slot(container, SLOT_MAGAZINE, 56, 53) {
+        this.addSlot(new Slot(container, SLOT_MAGAZINE, 56, 53, Slot.Section.SECOND_INPUT) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return stack.getItem() instanceof MagazineItem;
             }
         });
-        this.addSlot(new Slot(container, SLOT_OUTPUT, 116, 35) {
+        this.addSlot(new Slot(container, SLOT_OUTPUT, 116, 35, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return false;
@@ -79,11 +79,11 @@ public final class MagazineLoaderMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142, Slot.Section.HOTBAR));
         }
 
         this.addDataSlots(data);

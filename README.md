@@ -62,6 +62,8 @@ Full branch notes: [CHANGELOG.md](CHANGELOG.md).
 | NeoForge | 26.2 | Java 25 | 1.8.2 | NeoForge 26.2.x, GeckoLib 5.5.1 |
 | Fabric | 26.3 | Java 25 | 1.8.2 | Fabric API, GeckoLib 5.5.7 |
 | NeoForge | 26.3 | Java 25 | 1.8.2 | NeoForge 26.3.x, GeckoLib 5.5.7 |
+| Fabric | 26.4 | Java 25 | 1.8.5 | Fabric API 0.169.3+26.4, GeckoLib 5.6-alpha-1 |
+| NeoForge | 26.4 | Java 25 | 1.8.5 | NeoForge 26.4.x, GeckoLib 5.6-alpha-1 |
 
 The older Fabric 26.1 and NeoForge 26.1 branches are legacy lines after the 26.2 unofficial port. Use 26.2 for the maintained Java 25 release line unless you specifically need a 26.1 legacy build.
 

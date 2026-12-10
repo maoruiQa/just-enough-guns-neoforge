@@ -1,5 +1,6 @@
 package ttv.migami.jeg.entity;
 
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.util.VehicleGeometry;
 import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
 
@@ -654,10 +655,10 @@ public class BulletEntity extends Projectile {
 
         double scale;
         if (traveled <= effectiveRange) {
-            double t = Mth.clamp((traveled - fullDamageRange) / Math.max(0.001D, effectiveRange - fullDamageRange), 0.0D, 1.0D);
+            double t = MthCompat.clamp((traveled - fullDamageRange) / Math.max(0.001D, effectiveRange - fullDamageRange), 0.0D, 1.0D);
             scale = Mth.lerp(t, 1.0D, 0.9D);
         } else if (traveled <= effectiveRange * 1.8D) {
-            double t = Mth.clamp((traveled - effectiveRange) / Math.max(0.001D, effectiveRange * 0.8D), 0.0D, 1.0D);
+            double t = MthCompat.clamp((traveled - effectiveRange) / Math.max(0.001D, effectiveRange * 0.8D), 0.0D, 1.0D);
             scale = 0.9D - 0.8D * t * t;
         } else {
             scale = 0.1D;
@@ -675,10 +676,10 @@ public class BulletEntity extends Projectile {
         double scale;
         double heavyFalloffRange = effectiveRange * 0.4D;
         if (traveled <= heavyFalloffRange) {
-            double t = Mth.clamp((traveled - fullDamageRange) / Math.max(0.001D, heavyFalloffRange - fullDamageRange), 0.0D, 1.0D);
+            double t = MthCompat.clamp((traveled - fullDamageRange) / Math.max(0.001D, heavyFalloffRange - fullDamageRange), 0.0D, 1.0D);
             scale = Mth.lerp(t * t, 1.0D, 0.15D);
         } else if (traveled <= effectiveRange) {
-            double t = Mth.clamp((traveled - heavyFalloffRange) / Math.max(0.001D, effectiveRange - heavyFalloffRange), 0.0D, 1.0D);
+            double t = MthCompat.clamp((traveled - heavyFalloffRange) / Math.max(0.001D, effectiveRange - heavyFalloffRange), 0.0D, 1.0D);
             scale = Mth.lerp(t, 0.15D, 0.05D);
         } else {
             scale = 0.05D;
@@ -952,7 +953,7 @@ public class BulletEntity extends Projectile {
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        float diameter = Mth.clamp(this.getProjectileSize(), 0.05F, 1.0F);
+        float diameter = MthCompat.clamp(this.getProjectileSize(), 0.05F, 1.0F);
         return EntityDimensions.scalable(diameter, diameter).withEyeHeight(0.0F);
     }
 

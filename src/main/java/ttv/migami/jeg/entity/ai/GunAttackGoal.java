@@ -45,6 +45,7 @@ import ttv.migami.jeg.init.ModDataComponents;
 import ttv.migami.jeg.init.ModEffects;
 import ttv.migami.jeg.item.GunItem;
 import ttv.migami.jeg.network.NetworkHandler;
+import ttv.migami.jeg.util.MthCompat;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -892,7 +893,7 @@ public class GunAttackGoal<T extends PathfinderMob> extends Goal {
         ItemStack mainHand = this.shooter.getMainHandItem();
         ItemStack offHand = this.shooter.getOffhandItem();
         float destroySpeed = Math.max(mainHand.getDestroySpeed(state), offHand.getDestroySpeed(state));
-        float toolMultiplier = Mth.clamp(destroySpeed, 1.0F, 30.0F);
+        float toolMultiplier = MthCompat.clamp(destroySpeed, 1.0F, 30.0F);
         double finalToolMultiplier = 1.0D + (toolMultiplier - 1.0D) * 0.5D;
         return Math.max(1, (int) Math.round(baseDamage * finalHitboxMultiplier * finalToolMultiplier));
     }
@@ -2797,7 +2798,7 @@ public class GunAttackGoal<T extends PathfinderMob> extends Goal {
             return 0.0F;
         }
         float breakTicks = hardness <= 0.0F ? 8.0F : hardness * 30.0F;
-        return 1.0F / Mth.clamp(breakTicks, 8.0F, 200.0F);
+        return 1.0F / MthCompat.clamp(breakTicks, 8.0F, 200.0F);
     }
 
     private boolean tryPlaceSupportBlock(ServerLevel level, LivingEntity target, PlacementIntent intent) {

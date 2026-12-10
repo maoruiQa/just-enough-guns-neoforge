@@ -8,6 +8,7 @@ import ttv.migami.jeg.client.handler.AimingHandler;
 import ttv.migami.jeg.init.ModDataComponents;
 import ttv.migami.jeg.item.GunItem;
 import ttv.migami.jeg.item.GuidedLauncherItem;
+import ttv.migami.jeg.util.MthCompat;
 
 /**
  * SuperbWarfare-style first-person walk/sprint root motion for javelin and igla_9k38.
@@ -163,7 +164,7 @@ public final class SwGuidedLauncherMotion {
             deltaTicks = (float) (seconds * 20.0D);
         }
         lastUpdateNanos = now;
-        deltaTicks = Mth.clamp(deltaTicks, MIN_DELTA_TICKS, MAX_DELTA_TICKS);
+        deltaTicks = MthCompat.clamp(deltaTicks, MIN_DELTA_TICKS, MAX_DELTA_TICKS);
         active = true;
 
         updateTurnRot(player, zoomTime);
@@ -184,9 +185,9 @@ public final class SwGuidedLauncherMotion {
         float yRotOffset = toY - fromY;
         lastYRot = yRot;
         // Scale look offset by frame density so high FPS does not amplify turn kick
-        turnRot[0] = Mth.clamp(0.05D * yRotOffset, -5.0D, 5.0D) * (1.0D - 0.75D * zoomTime);
-        turnRot[1] = Mth.clamp(0.05D * yRotOffset, -10.0D, 10.0D) * (1.0D - 0.75D * zoomTime);
-        turnRot[2] = Mth.clamp(0.1D * yRotOffset, -10.0D, 10.0D) * (1.0D - zoomTime);
+        turnRot[0] = MthCompat.clamp(0.05D * yRotOffset, -5.0D, 5.0D) * (1.0D - 0.75D * zoomTime);
+        turnRot[1] = MthCompat.clamp(0.05D * yRotOffset, -10.0D, 10.0D) * (1.0D - 0.75D * zoomTime);
+        turnRot[2] = MthCompat.clamp(0.1D * yRotOffset, -10.0D, 10.0D) * (1.0D - zoomTime);
     }
 
     private static void handleWeaponSway(LocalPlayer player, float zoomTime, float deltaTicks) {
@@ -208,7 +209,7 @@ public final class SwGuidedLauncherMotion {
         double animSpeed = player.onGround() ? (player.isSprinting() ? 1.8D : 2.0D) : 0.005D;
 
         String path = pathOf(stack);
-        float customWeight = Mth.clamp("javelin".equals(path) ? JAVELIN_WEIGHT : IGLA_WEIGHT, 1.0F, 50.0F);
+        float customWeight = MthCompat.clamp("javelin".equals(path) ? JAVELIN_WEIGHT : IGLA_WEIGHT, 1.0F, 50.0F);
         boolean reloading = stack.getOrDefault(ModDataComponents.GUN_RELOAD_TICKS_REMAINING.get(), 0) > 0;
         // Do not treat attack-hold as fire for guided launchers: javelin lock uses hold-fire and
         // would freeze sprint bob. Only block when actually reloading / ADS gate applies.
@@ -225,19 +226,19 @@ public final class SwGuidedLauncherMotion {
                 && !fireBusy
                 && noSprintTicks == 0.0F
                 && zoomTime < 0.1F) {
-            sprintBasicRotX = Mth.clamp(Mth.lerp(0.3F * times / (customWeight + 4.0F), (float) sprintBasicRotX, 1.0F), 0.0F, 1.0F);
-            sprintBasicRotY = Mth.clamp(Mth.lerp(0.18F * times / (customWeight + 4.0F), (float) sprintBasicRotY, 1.0F), 0.0F, 1.0F);
-            sprintBasicRotZ = Mth.clamp(Mth.lerp(0.3F * times / (customWeight + 4.0F), (float) sprintBasicRotZ, 1.0F), 0.0F, 1.0F);
-            sprintBasicPosX = Mth.clamp(Mth.lerp(0.8F * times / (customWeight + 4.0F), (float) sprintBasicPosX, 1.0F), 0.0F, 1.0F);
-            sprintBasicPosY = Mth.clamp(Mth.lerp(0.25F * times / (customWeight + 4.0F), (float) sprintBasicPosY, 1.0F), 0.0F, 1.0F);
-            sprintBasicPosZ = Mth.clamp(Mth.lerp(0.8F * times / (customWeight + 4.0F), (float) sprintBasicPosZ, 1.0F), 0.0F, 1.0F);
+            sprintBasicRotX = MthCompat.clamp(Mth.lerp(0.3F * times / (customWeight + 4.0F), (float) sprintBasicRotX, 1.0F), 0.0F, 1.0F);
+            sprintBasicRotY = MthCompat.clamp(Mth.lerp(0.18F * times / (customWeight + 4.0F), (float) sprintBasicRotY, 1.0F), 0.0F, 1.0F);
+            sprintBasicRotZ = MthCompat.clamp(Mth.lerp(0.3F * times / (customWeight + 4.0F), (float) sprintBasicRotZ, 1.0F), 0.0F, 1.0F);
+            sprintBasicPosX = MthCompat.clamp(Mth.lerp(0.8F * times / (customWeight + 4.0F), (float) sprintBasicPosX, 1.0F), 0.0F, 1.0F);
+            sprintBasicPosY = MthCompat.clamp(Mth.lerp(0.25F * times / (customWeight + 4.0F), (float) sprintBasicPosY, 1.0F), 0.0F, 1.0F);
+            sprintBasicPosZ = MthCompat.clamp(Mth.lerp(0.8F * times / (customWeight + 4.0F), (float) sprintBasicPosZ, 1.0F), 0.0F, 1.0F);
         } else {
-            sprintBasicRotX = Mth.clamp(Mth.lerp(1.4F * times / customWeight, (float) sprintBasicRotX, 0.0F), 0.0F, 1.0F);
-            sprintBasicRotY = Mth.clamp(Mth.lerp(0.96F * times / customWeight, (float) sprintBasicRotY, 0.0F), 0.0F, 1.0F);
-            sprintBasicRotZ = Mth.clamp(Mth.lerp(1.4F * times / customWeight, (float) sprintBasicRotZ, 0.0F), 0.0F, 1.0F);
-            sprintBasicPosX = Mth.clamp(Mth.lerp(0.8F * times / customWeight, (float) sprintBasicPosX, 0.0F), 0.0F, 1.0F);
-            sprintBasicPosY = Mth.clamp(Mth.lerp(0.8F * times / customWeight, (float) sprintBasicPosY, 0.0F), 0.0F, 1.0F);
-            sprintBasicPosZ = Mth.clamp(Mth.lerp(0.8F * times / customWeight, (float) sprintBasicPosZ, 0.0F), 0.0F, 1.0F);
+            sprintBasicRotX = MthCompat.clamp(Mth.lerp(1.4F * times / customWeight, (float) sprintBasicRotX, 0.0F), 0.0F, 1.0F);
+            sprintBasicRotY = MthCompat.clamp(Mth.lerp(0.96F * times / customWeight, (float) sprintBasicRotY, 0.0F), 0.0F, 1.0F);
+            sprintBasicRotZ = MthCompat.clamp(Mth.lerp(1.4F * times / customWeight, (float) sprintBasicRotZ, 0.0F), 0.0F, 1.0F);
+            sprintBasicPosX = MthCompat.clamp(Mth.lerp(0.8F * times / customWeight, (float) sprintBasicPosX, 0.0F), 0.0F, 1.0F);
+            sprintBasicPosY = MthCompat.clamp(Mth.lerp(0.8F * times / customWeight, (float) sprintBasicPosY, 0.0F), 0.0F, 1.0F);
+            sprintBasicPosZ = MthCompat.clamp(Mth.lerp(0.8F * times / customWeight, (float) sprintBasicPosZ, 0.0F), 0.0F, 1.0F);
         }
 
         if (isMoving(mc, player)) {
@@ -283,7 +284,7 @@ public final class SwGuidedLauncherMotion {
         movePosHorizon = Mth.lerp(0.1F * times, (float) movePosHorizon, (float) (pos * (1.0D - zoomTime)));
 
         double velocity = player.getDeltaMovement().y() + 0.078D;
-        velocityY = Mth.clamp(Mth.lerp(0.23F * times, (float) velocityY, (float) velocity) * (1.0F - 0.8F * zoomTime), -0.8F, 0.8F);
+        velocityY = MthCompat.clamp(Mth.lerp(0.23F * times, (float) velocityY, (float) velocity) * (1.0F - 0.8F * zoomTime), -0.8F, 0.8F);
     }
 
     private static RootTransform gunRootMove(
@@ -332,7 +333,7 @@ public final class SwGuidedLauncherMotion {
 
     /** SW AnimationCurves.PARABOLA: peaks at 1 when x=0.5. */
     private static double parabola(double x) {
-        x = Mth.clamp(x, 0.0D, 1.0D);
+        x = MthCompat.clamp(x, 0.0D, 1.0D);
         return -Math.pow(2.0D * x - 1.0D, 2.0D) + 1.0D;
     }
 }

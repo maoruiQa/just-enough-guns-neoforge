@@ -3,7 +3,6 @@ package ttv.migami.jeg.entity;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,6 +13,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import ttv.migami.jeg.util.MthCompat;
 
 public abstract class TimedThrowableItemProjectile extends ThrowableItemProjectile {
     private static final EntityDataAccessor<Integer> DATA_FUSE = SynchedEntityData.defineId(
@@ -107,7 +107,7 @@ public abstract class TimedThrowableItemProjectile extends ThrowableItemProjecti
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        this.setFuse(Mth.clamp(input.getIntOr("Fuse", DEFAULT_FUSE), 1, 1200));
+        this.setFuse(MthCompat.clamp(input.getIntOr("Fuse", DEFAULT_FUSE), 1, 1200));
         this.launched = input.getBooleanOr("Launched", false);
     }
 

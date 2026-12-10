@@ -1,6 +1,5 @@
 package ttv.migami.jeg.mixin;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -24,7 +23,7 @@ import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
 @Mixin(Hud.class)
 public final class HudMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void jeg$renderOverheatBar(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void jeg$renderOverheatBar(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
         if (Minecraft.getInstance().player != null) {
             if (VehicleHudOverlay.isVehicleHudActive()) {
                 VehicleHudOverlay.renderVehicleHud(guiGraphics);
@@ -39,7 +38,7 @@ public final class HudMixin {
     }
 
     @Inject(method = "extractCrosshair", at = @At("HEAD"), cancellable = true)
-    private void jeg$hideCrosshairWhenHoldingGun(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void jeg$hideCrosshairWhenHoldingGun(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null && minecraft.player.getVehicle() instanceof VehicleEntity vehicle
                 && (!vehicle.usesSwControls() || vehicle.canPassengerUseSelectedVehicleWeapon(minecraft.player))) {
@@ -47,14 +46,16 @@ public final class HudMixin {
             return;
         }
         if (minecraft.player != null && (minecraft.player.getMainHandItem().getItem() instanceof GunItem || minecraft.player.getOffhandItem().getItem() instanceof GunItem)) {
-            ScopeOverlayRenderer.render(guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(false));
-            CrosshairHandler.render(guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(false));
+            // 26.4 no longer passes the delta tracker to HUD layers.
+            float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+            ScopeOverlayRenderer.render(guiGraphics, partialTick);
+            CrosshairHandler.render(guiGraphics, partialTick);
             ci.cancel();
         }
     }
 
     @Inject(method = "extractItemHotbar", at = @At("HEAD"), cancellable = true)
-    private void jeg$hideVehicleHotbar(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void jeg$hideVehicleHotbar(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
         if (VehicleHudOverlay.shouldReplaceHotbar()) {
             ci.cancel();
         }

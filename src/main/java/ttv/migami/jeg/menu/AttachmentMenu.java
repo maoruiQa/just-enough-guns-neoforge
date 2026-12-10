@@ -59,14 +59,14 @@ public final class AttachmentMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 102 + row * 18));
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 102 + row * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (int col = 0; col < 9; col++) {
             Slot slot = col == this.selectedSlot
                     ? new LockedSlot(playerInventory, col, 8 + col * 18, 160)
-                    : new Slot(playerInventory, col, 8 + col * 18, 160);
+                    : new Slot(playerInventory, col, 8 + col * 18, 160, Slot.Section.HOTBAR);
             this.addSlot(slot);
         }
         this.loaded = true;
@@ -153,7 +153,7 @@ public final class AttachmentMenu extends AbstractContainerMenu {
         private final Player player;
 
         private AttachmentSlot(Container container, ItemStack weapon, AttachmentType type, Player player, int index, int x, int y) {
-            super(container, index, x, y);
+            super(container, index, x, y, Slot.Section.EQUIPMENT);
             this.weapon = weapon;
             this.type = type;
             this.player = player;
@@ -201,7 +201,7 @@ public final class AttachmentMenu extends AbstractContainerMenu {
 
     private static final class LockedSlot extends Slot {
         private LockedSlot(Container container, int index, int x, int y) {
-            super(container, index, x, y);
+            super(container, index, x, y, Slot.Section.HOTBAR);
         }
 
         @Override

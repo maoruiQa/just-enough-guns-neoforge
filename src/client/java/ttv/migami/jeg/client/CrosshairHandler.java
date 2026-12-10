@@ -4,7 +4,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -13,6 +13,7 @@ import ttv.migami.jeg.Reference;
 import ttv.migami.jeg.client.handler.AimingHandler;
 import ttv.migami.jeg.gun.GunScopeSupport;
 import ttv.migami.jeg.item.GunItem;
+import ttv.migami.jeg.util.MthCompat;
 
 public final class CrosshairHandler {
     private static final Identifier DEFAULT = Reference.id("textures/crosshair/better_default.png");
@@ -132,7 +133,7 @@ public final class CrosshairHandler {
         if (!playingHitMarker || !Config.showHitmarker() || !ClientUiConfig.showHitFeedback()) {
             return;
         }
-        float progress = Mth.clamp(Mth.lerp(partialTick, prevHitMarkerTime, hitMarkerTime) / HIT_MARKER_MAX_TIME, 0.0F, 1.0F);
+        float progress = MthCompat.clamp(Mth.lerp(partialTick, prevHitMarkerTime, hitMarkerTime) / HIT_MARKER_MAX_TIME, 0.0F, 1.0F);
         float alpha = 1.0F - progress * 0.35F;
         float size = 15.0F + progress * 7.0F;
         drawTexture(guiGraphics, criticalHitMarker ? CRIT_HIT : HIT, width / 2.0F, height / 2.0F, size, alpha);
@@ -156,7 +157,7 @@ public final class CrosshairHandler {
         float aiming = AimingHandler.get().getNormalisedAdsProgress(partialTick);
         ItemStack stack = player.getMainHandItem();
         float spread = GunItem.getClientSpreadDegrees(player, stack, gun.getStats(), aiming > 0.5F);
-        float spreadPixels = Mth.clamp(spread * DYNAMIC_SPREAD_PIXELS_PER_DEGREE, 0.0F, DYNAMIC_MAX_SPREAD_PIXELS);
+        float spreadPixels = MthCompat.clamp(spread * DYNAMIC_SPREAD_PIXELS_PER_DEGREE, 0.0F, DYNAMIC_MAX_SPREAD_PIXELS);
         float centerX = Math.round(width / 2.0F) - 0.5F;
         float centerY = Math.round(height / 2.0F) - 0.5F;
         float offset = DYNAMIC_LINE_GAP + spreadPixels;
@@ -182,7 +183,7 @@ public final class CrosshairHandler {
         var pose = guiGraphics.pose();
         pose.pushMatrix();
         pose.translate(x, y);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, Math.round(-width / 2.0F), Math.round(-height / 2.0F),
+        guiGraphics.blit(GuiPipeline.TEXTURED, texture, Math.round(-width / 2.0F), Math.round(-height / 2.0F),
                 sourceX, sourceY, Math.round(width), Math.round(height), sourceWidth, sourceHeight, DYNAMIC_TEXTURE_SIZE, DYNAMIC_TEXTURE_SIZE);
         pose.popMatrix();
     }
@@ -197,12 +198,12 @@ public final class CrosshairHandler {
 
     private static void blitCentered(GuiGraphicsExtractor guiGraphics, Identifier texture, float size, float alpha) {
         int intSize = Math.round(size);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, -intSize / 2, -intSize / 2, 0.0F, 0.0F,
+        guiGraphics.blit(GuiPipeline.TEXTURED, texture, -intSize / 2, -intSize / 2, 0.0F, 0.0F,
                 intSize, intSize, CROSSHAIR_TEXTURE_SIZE, CROSSHAIR_TEXTURE_SIZE, CROSSHAIR_TEXTURE_SIZE, CROSSHAIR_TEXTURE_SIZE, alphaColor(alpha));
     }
 
     private static int alphaColor(float alpha) {
-        int a = Mth.clamp(Math.round(alpha * 255.0F), 0, 255);
+        int a = MthCompat.clamp(Math.round(alpha * 255.0F), 0, 255);
         return (a << 24) | 0x00FFFFFF;
     }
 }

@@ -6,6 +6,7 @@ import net.minecraft.util.Mth;
 import ttv.migami.jeg.client.handler.AimingHandler;
 import ttv.migami.jeg.gun.GunScopeSupport;
 import ttv.migami.jeg.item.GunItem;
+import ttv.migami.jeg.util.MthCompat;
 
 public final class GunMouseSensitivityHandler {
     private static final float ADS_SENSITIVITY = 0.8F;
@@ -24,7 +25,7 @@ public final class GunMouseSensitivityHandler {
         double factor = sensitivityFactor(ads);
         double base = sensitivity * SENSITIVITY_SCALE + SENSITIVITY_OFFSET;
         double adjustedBase = base * Math.cbrt(factor);
-        return Mth.clamp((adjustedBase - SENSITIVITY_OFFSET) / SENSITIVITY_SCALE, 0.0D, 1.0D);
+        return MthCompat.clamp((adjustedBase - SENSITIVITY_OFFSET) / SENSITIVITY_SCALE, 0.0D, 1.0D);
     }
 
     public static double adjustFinalMouseSensitivity(double sensitivity) {

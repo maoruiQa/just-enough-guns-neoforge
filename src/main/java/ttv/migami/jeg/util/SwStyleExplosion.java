@@ -2,7 +2,6 @@ package ttv.migami.jeg.util;
 
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -54,7 +53,7 @@ public final class SwStyleExplosion {
             if (distance == 0.0D) {
                 continue;
             }
-            double seenPercent = Mth.clamp(seenPercent(level, center, entity), MIN_SEEN_PERCENT, Double.POSITIVE_INFINITY);
+            double seenPercent = MthCompat.clamp(seenPercent(level, center, entity), MIN_SEEN_PERCENT, Double.POSITIVE_INFINITY);
             double damagePercent = (1.0D - distanceRate) * seenPercent;
             float damageFinal = (float) ((damagePercent * damagePercent + damagePercent) / 2.0D * damage);
             if (damageFinal <= 0.0F) {

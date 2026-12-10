@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -24,6 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import ttv.migami.jeg.util.MthCompat;
 
 public class RaidEntity extends Entity {
     private static final int ACTIVE_RADIUS = 64;
@@ -219,7 +219,7 @@ public class RaidEntity extends Entity {
         } else {
             progress = 1.0F - ((float) this.waveCooldown / (float) WAVE_COOLDOWN_TICKS);
         }
-        this.bossBar.setProgress(Mth.clamp(progress, 0.0F, 1.0F));
+        this.bossBar.setProgress(MthCompat.clamp(progress, 0.0F, 1.0F));
 
         MutableComponent factionLang = Component.translatable("faction.jeg." + this.factionName);
         MutableComponent raidLang = Component.translatable("raid.jeg");

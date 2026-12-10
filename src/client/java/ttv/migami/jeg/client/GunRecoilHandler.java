@@ -7,6 +7,7 @@ import ttv.migami.jeg.client.handler.AimingHandler;
 import ttv.migami.jeg.gun.GunStats;
 import ttv.migami.jeg.gun.RecoilProfiles;
 import ttv.migami.jeg.item.attachment.AttachmentModifiers;
+import ttv.migami.jeg.util.MthCompat;
 
 /**
  * Keeps 1.20.1-style camera recoil and first-person gun model recoil in sync.
@@ -111,7 +112,7 @@ public final class GunRecoilHandler {
             yaw -= cameraRecoilDirection * (delta / 0.8F) * cameraRecoil * 0.5F;
         }
 
-        minecraft.player.setXRot(Mth.clamp(pitch, -90.0F, 90.0F));
+        minecraft.player.setXRot(MthCompat.clamp(pitch, -90.0F, 90.0F));
         minecraft.player.setYRot(yaw);
         progressCameraRecoil += recoilAmount;
 
@@ -128,8 +129,8 @@ public final class GunRecoilHandler {
         }
 
         gunRecoilTicks++;
-        float cooldown = 1.0F - Mth.clamp((float) gunRecoilTicks / (float) gunRecoilDuration, 0.0F, 1.0F);
-        float offset = Mth.clamp(gunRecoilDurationOffset, 0.0F, 0.95F);
+        float cooldown = 1.0F - MthCompat.clamp((float) gunRecoilTicks / (float) gunRecoilDuration, 0.0F, 1.0F);
+        float offset = MthCompat.clamp(gunRecoilDurationOffset, 0.0F, 0.95F);
         cooldown = cooldown >= offset ? (cooldown - offset) / (1.0F - offset) : 0.0F;
         if (cooldown >= 0.8F) {
             float amount = (1.0F - cooldown) / 0.2F;

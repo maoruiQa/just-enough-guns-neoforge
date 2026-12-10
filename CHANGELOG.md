@@ -8,14 +8,29 @@
 ### Fixed
 - The "Server ammunition rules" pop-up now always closes with "Got it" or Esc. Before, it could not be dismissed when another mod opened a screen at the same time: the pop-up reopened over that screen every tick, and a pop-up left over from an earlier notice ignored "Got it". Now another mod's screen stays open and the pop-up comes back after it closes. Inventories, loading screens and screens that cannot be closed with Esc are never replaced.
 - Fixed a crash at startup with Carpet: "Critical injection failure" in JEGN's `VehicleExplosionMixin` (`jeg$limitImpulse`) or in Carpet's `Explosion_optimizedTntMixin`, depending on which mod is applied first. JEGN and Carpet both redirected the same explosion knockback call in `ServerExplosion`, and two redirects on one call cannot both apply. JEGN's knockback cap for players hit by enemy vehicle shells now adjusts the knockback value instead of replacing the call, so it works together with Carpet and other mods that change explosion knockback.
+- Vehicle passengers now keep their seats on every player's screen when someone else boards or leaves. Before, each client moved the remaining passengers into the first free seats, so a gunner whose pilot got out was shown in the pilot's seat, with the pilot's weapons and HUD and no reload readout for their own weapon, until they changed seat. On 26.4 this also happened to a player who changed seat as they boarded.
 
 ### Changed
 - Set the mod version to `1.8.5`.
+
+### Port to Minecraft 26.4
+- New Fabric 26.4 line, carried forward from Fabric 26.3 with the same features and content. It builds against Fabric Loader `0.20.1`, Fabric API `0.169.3+26.4`, Loom `1.20.1` (Gradle `9.9.4`) and GeckoLib `5.6-alpha-1` for Fabric 26.4, and the jar is named `jegn-1.8.5+fabric26.4.jar`. The resource pack format is `104.0`.
+- Entity renderers, the vehicle assembling table renderer and menu screens are registered into 26.4's client registries; Fabric API removed `EntityRendererRegistry` and `BlockEntityRendererRegistry`.
+- C4, claymores and TM-62 mines are fired from dispensers through data-driven dispense behaviors (`data/jeg/dispense_behavior/`), because 26.4 removed `DispenserBlock.registerBehavior`.
+- The confetti, hit marker and popcorn particles still show nothing, as on the 26.x line before; 26.4 requires a provider for every particle type, so they now have one that spawns no particle. The entity laser particle gets the sprite definition it was missing on Fabric.
+- Bullet trails and muzzle flashes are submitted in Fabric API's `COLLECT_SUBMITS` world render event, which replaced the submit collector of `AFTER_SOLID_FEATURES`. The HUD hooks follow 26.4's HUD methods, which no longer receive the delta tracker.
+- The `/justEnoughGuns` commands use 26.4's own argument types (`IntegerArgument`, `DoubleArgument`, `BooleanArgument`, `StringArgument`) and build their tab-completion through `SuggestionProviders.serverOnly`. 26.4 rejects Brigadier's plain argument types and suggestion lambdas when it builds the command tree, and then no world can be loaded.
+- Placed C4, claymores and TM-62 mines declare that their flight is simulated on both server and client, as vanilla TNT does. 26.4 development builds otherwise stop when a thrown or dispensed mine moves on the client.
 
 ### Verification
 - Ran a real client with a temporary test hook (not included in the release), in a world whose saved ammunition rules state had been deleted, as in a new world. The pop-up opened on first join. Another screen opened over it stayed open for 20 ticks, and the pop-up came back when that screen closed. "Got it" closed it, also on a stale pop-up, and the server recorded the confirmation. After a rules change, a screen that kept reopening itself was left alone for 60 ticks and the pop-up opened once afterwards. With `ammunitionRulesPopup = false` no pop-up opened, the rules appeared in chat and the server recorded the confirmation.
 - In the same run, blasts next to the player: an ordinary blast pushed the player 0.58 blocks/tick horizontally; a blast from an enemy vehicle shell was capped at 0.35 horizontal and 0.18 upward; a second shell in the same window added 0.00.
 - Repeated the run with Carpet `26.3+v260915` installed. The game started (1.8.4 crashed here), the same checks passed, and the capped knockback was 0.35 / 0.18 (uncapped 0.58).
+- In a real client, a player moved to seat 1 of a Mi-28, then a husk boarded into seat 0 and left again. After each step the client showed the same seats as the server; before the fix it showed the player in seat 0 from the moment the husk boarded.
+- On 26.4, a second test hook spawned every JEGN entity type: all 33 have a renderer and the 5 mob types have their attributes. 14 particle types created a particle and the 3 listed above created none, as intended. The magazine loader, vehicle assembling table, vehicle charging station, attachment and vehicle screens opened. Holding attack with an assault rifle fired 10 shots, and three powered dispensers each placed one C4, claymore and TM-62.
+- On 26.4, the same pop-up and blast checks gave the same results, also with Carpet `26.4+v261209` installed, and all 43 JEGN mixins found their target classes in the running client.
+- On 26.4, the vehicle fire check gave the same results as 26.3: the LAV-150 destroyed its target with 40 shells and the BMP-2 with 27, and every helicopter seat, including the Mi-28 gunner seat, showed its reload countdown in first and third person.
+- On 26.4, the server configuration screen was captured in Chinese and in English.
 - Ran `gradlew build`.
 
 ## 1.8.4 - 2026-11-19

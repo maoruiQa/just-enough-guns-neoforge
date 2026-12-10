@@ -9,7 +9,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
-import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,19 +21,16 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -112,6 +108,17 @@ import ttv.migami.jeg.vehicle.client.screen.VehicleScreen;
 import ttv.migami.jeg.vehicle.menu.VehicleAssemblingMenu;
 import ttv.migami.jeg.vehicle.menu.VehicleChargingStationMenu;
 import ttv.migami.jeg.vehicle.menu.VehicleMenu;
+import ttv.migami.jeg.util.MthCompat;
+import net.minecraft.core.Registry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public final class FabricClientBootstrap {
     private static final Gson GSON = new Gson();
@@ -292,48 +299,49 @@ public final class FabricClientBootstrap {
         ClientNetworkHandler.initClient();
         ClientSetup.registerClientExtensions(new RegisterClientExtensionsEvent());
 
-        EntityRendererRegistry.register(ModEntities.GHOUL.get(), GhoulRenderer::new);
-        EntityRendererRegistry.register(ModEntities.BULLET.get(), BulletRenderer::new);
-        EntityRendererRegistry.register(ModEntities.GRENADE.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
-        EntityRendererRegistry.register(ModEntities.STUN_GRENADE.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
-        EntityRendererRegistry.register(ModEntities.SMOKE_GRENADE.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
-        EntityRendererRegistry.register(ModEntities.MOLOTOV_COCKTAIL.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
-        EntityRendererRegistry.register(ModEntities.WATER_BOMB.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
-        EntityRendererRegistry.register(ModEntities.PLACED_EXPLOSIVE.get(), SpecialExplosiveGeoRenderer::new);
-        EntityRendererRegistry.register(ModEntities.DRONE.get(), DroneGeoRenderer::new);
-        EntityRendererRegistry.register(ModEntities.PHANTOM_GUNNER.get(), PhantomGunnerGeoRenderer::new);
-        EntityRendererRegistry.register(ModEntities.PHANTOM_GUNNER_MINION.get(), PhantomGunnerGeoRenderer::new);
-        EntityRendererRegistry.register(ModEntities.TERROR_PHANTOM.get(), TerrorPhantomGeoRenderer::new);
-        EntityRendererRegistry.register(ModEntities.TERROR_PHANTOM_GUARDIAN.get(), TerrorPhantomGeoRenderer::new);
-        EntityRendererRegistry.register(ModEntities.RAID_ENTITY.get(), RaidEntityRenderer::new);
-        EntityRendererRegistry.register(ModEntities.TEST_WHEEL_VEHICLE.get(), VehicleGeoRenderer::new);
-        EntityRendererRegistry.register(ModEntities.LIGHT_COMBAT_VEHICLE.get(), VehicleGeoRenderer::new);
-        EntityRendererRegistry.register(ModEntities.TEST_HELICOPTER.get(), VehicleGeoRenderer::new);
-        EntityRendererRegistry.register(ModEntities.TEST_BOAT.get(), VehicleGeoRenderer::new);
-        EntityRendererRegistry.register(ModEntities.TEST_ARTILLERY.get(), VehicleGeoRenderer::new);
-        EntityRendererRegistry.register(ModEntities.TEST_AIRCRAFT.get(), VehicleGeoRenderer::new);
-        EntityRendererRegistry.register(ModEntities.TRUCK.get(), TruckRenderer::new);
-        EntityRendererRegistry.register(ModEntities.LAV150.get(), Lav150Renderer::new);
-        EntityRendererRegistry.register(ModEntities.SPEEDBOAT.get(), SpeedboatRenderer::new);
-        EntityRendererRegistry.register(ModEntities.AH6.get(), Ah6Renderer::new);
-        EntityRendererRegistry.register(ModEntities.A10.get(), A10Renderer::new);
-        EntityRendererRegistry.register(ModEntities.BMP2.get(), Bmp2Renderer::new);
-        EntityRendererRegistry.register(ModEntities.MI28.get(), Mi28Renderer::new);
-        EntityRendererRegistry.register(ModEntities.TOM6.get(), Tom6Renderer::new);
-        EntityRendererRegistry.register(ModEntities.LASER_TOWER.get(), LaserTowerRenderer::new);
-        EntityRendererRegistry.register(ModEntities.HPJ11.get(), Hpj11Renderer::new);
-        EntityRendererRegistry.register(ModEntities.WAVEFORCE_TOWER.get(), WaveforceTowerRenderer::new);
-        EntityRendererRegistry.register(ModEntities.VEHICLE_DECOY.get(), VehicleDecoyRenderer::new);
-        EntityRendererRegistry.register(ModEntities.VEHICLE_MISSILE.get(), VehicleMissileRenderer::new);
+        registerEntityRenderer(ModEntities.GHOUL.get(), GhoulRenderer::new);
+        registerEntityRenderer(ModEntities.BULLET.get(), BulletRenderer::new);
+        registerEntityRenderer(ModEntities.GRENADE.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
+        registerEntityRenderer(ModEntities.STUN_GRENADE.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
+        registerEntityRenderer(ModEntities.SMOKE_GRENADE.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
+        registerEntityRenderer(ModEntities.MOLOTOV_COCKTAIL.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
+        registerEntityRenderer(ModEntities.WATER_BOMB.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
+        registerEntityRenderer(ModEntities.PLACED_EXPLOSIVE.get(), SpecialExplosiveGeoRenderer::new);
+        registerEntityRenderer(ModEntities.DRONE.get(), DroneGeoRenderer::new);
+        registerEntityRenderer(ModEntities.PHANTOM_GUNNER.get(), PhantomGunnerGeoRenderer::new);
+        registerEntityRenderer(ModEntities.PHANTOM_GUNNER_MINION.get(), PhantomGunnerGeoRenderer::new);
+        registerEntityRenderer(ModEntities.TERROR_PHANTOM.get(), TerrorPhantomGeoRenderer::new);
+        registerEntityRenderer(ModEntities.TERROR_PHANTOM_GUARDIAN.get(), TerrorPhantomGeoRenderer::new);
+        registerEntityRenderer(ModEntities.RAID_ENTITY.get(), RaidEntityRenderer::new);
+        registerEntityRenderer(ModEntities.TEST_WHEEL_VEHICLE.get(), VehicleGeoRenderer::new);
+        registerEntityRenderer(ModEntities.LIGHT_COMBAT_VEHICLE.get(), VehicleGeoRenderer::new);
+        registerEntityRenderer(ModEntities.TEST_HELICOPTER.get(), VehicleGeoRenderer::new);
+        registerEntityRenderer(ModEntities.TEST_BOAT.get(), VehicleGeoRenderer::new);
+        registerEntityRenderer(ModEntities.TEST_ARTILLERY.get(), VehicleGeoRenderer::new);
+        registerEntityRenderer(ModEntities.TEST_AIRCRAFT.get(), VehicleGeoRenderer::new);
+        registerEntityRenderer(ModEntities.TRUCK.get(), TruckRenderer::new);
+        registerEntityRenderer(ModEntities.LAV150.get(), Lav150Renderer::new);
+        registerEntityRenderer(ModEntities.SPEEDBOAT.get(), SpeedboatRenderer::new);
+        registerEntityRenderer(ModEntities.AH6.get(), Ah6Renderer::new);
+        registerEntityRenderer(ModEntities.A10.get(), A10Renderer::new);
+        registerEntityRenderer(ModEntities.BMP2.get(), Bmp2Renderer::new);
+        registerEntityRenderer(ModEntities.MI28.get(), Mi28Renderer::new);
+        registerEntityRenderer(ModEntities.TOM6.get(), Tom6Renderer::new);
+        registerEntityRenderer(ModEntities.LASER_TOWER.get(), LaserTowerRenderer::new);
+        registerEntityRenderer(ModEntities.HPJ11.get(), Hpj11Renderer::new);
+        registerEntityRenderer(ModEntities.WAVEFORCE_TOWER.get(), WaveforceTowerRenderer::new);
+        registerEntityRenderer(ModEntities.VEHICLE_DECOY.get(), VehicleDecoyRenderer::new);
+        registerEntityRenderer(ModEntities.VEHICLE_MISSILE.get(), VehicleMissileRenderer::new);
 
-        BlockEntityRendererRegistry.register(ModBlockEntities.VEHICLE_ASSEMBLING_TABLE.get(), VehicleAssemblingTableBlockEntityRenderer::new);
-        registerMenuScreen(ModMenuTypes.ATTACHMENT_MENU.get(), (menu, inventory, title) -> new AttachmentScreen((AttachmentMenu) menu, inventory, title));
-        registerMenuScreen(ModMenuTypes.VEHICLE_MENU.get(), (menu, inventory, title) -> new VehicleScreen((VehicleMenu) menu, inventory, title));
-        registerMenuScreen(ModMenuTypes.VEHICLE_ASSEMBLING_MENU.get(), (menu, inventory, title) -> new VehicleAssemblingScreen((VehicleAssemblingMenu) menu, inventory, title));
-        registerMenuScreen(ModMenuTypes.VEHICLE_CHARGING_STATION_MENU.get(), (menu, inventory, title) -> new VehicleChargingStationScreen((VehicleChargingStationMenu) menu, inventory, title));
-        registerMenuScreen(ModMenuTypes.MAGAZINE_LOADER_MENU.get(), (menu, inventory, title) -> new MagazineLoaderScreen((MagazineLoaderMenu) menu, inventory, title));
+        registerBlockEntityRenderer(ModBlockEntities.VEHICLE_ASSEMBLING_TABLE.get(), VehicleAssemblingTableBlockEntityRenderer::new);
+        registerMenuScreen(ModMenuTypes.ATTACHMENT_MENU.get(), AttachmentScreen::new);
+        registerMenuScreen(ModMenuTypes.VEHICLE_MENU.get(), VehicleScreen::new);
+        registerMenuScreen(ModMenuTypes.VEHICLE_ASSEMBLING_MENU.get(), VehicleAssemblingScreen::new);
+        registerMenuScreen(ModMenuTypes.VEHICLE_CHARGING_STATION_MENU.get(), VehicleChargingStationScreen::new);
+        registerMenuScreen(ModMenuTypes.MAGAZINE_LOADER_MENU.get(), MagazineLoaderScreen::new);
 
-        LevelRenderEvents.AFTER_SOLID_FEATURES.register(context -> {
+        // Fabric API 26.4 collects world submits in their own event; AFTER_SOLID_FEATURES is now a raw render pass.
+        LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
             if (context.poseStack() == null || context.submitNodeCollector() == null) {
                 return;
             }
@@ -462,44 +470,20 @@ public final class FabricClientBootstrap {
         }
     }
 
-    @FunctionalInterface
-    private interface ScreenFactory {
-        Screen create(AbstractContainerMenu menu, Inventory inventory, Component title);
+    // Since 26.4 renderers and menu screens live in client registries. Fabric keeps those open until the client
+    // entrypoints have run, so they are registered here like vanilla registers its own.
+    private static <T extends Entity> void registerEntityRenderer(EntityType<? extends T> type, EntityRendererProvider<T> provider) {
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
     }
 
-    @SuppressWarnings("unchecked")
-    private static void registerMenuScreen(MenuType<?> menuType, ScreenFactory factory) {
-        try {
-            Class<?> constructorType = Class.forName("net.minecraft.client.gui.screens.MenuScreens$ScreenConstructor");
-            Object constructor = Proxy.newProxyInstance(
-                    constructorType.getClassLoader(),
-                    new Class<?>[]{constructorType},
-                    (proxy, method, args) -> {
-                        if ("create".equals(method.getName())) {
-                            return factory.create((AbstractContainerMenu) args[0], (Inventory) args[1], (Component) args[2]);
-                        }
-                        if ("fromPacket".equals(method.getName())) {
-                            if (menuType instanceof ExtendedMenuType<?, ?>) {
-                                return null;
-                            }
-                            Minecraft client = (Minecraft) args[2];
-                            if (client.player == null) {
-                                return null;
-                            }
-                            AbstractContainerMenu menu = menuType.create((Integer) args[3], client.player.getInventory());
-                            client.player.containerMenu = menu;
-                            client.setScreenAndShow(factory.create(menu, client.player.getInventory(), (Component) args[0]));
-                            return null;
-                        }
-                        return null;
-                    }
-            );
-            var screensField = net.minecraft.client.gui.screens.MenuScreens.class.getDeclaredField("SCREENS");
-            screensField.setAccessible(true);
-            ((Map<MenuType<?>, Object>) screensField.get(null)).put(menuType, constructor);
-        } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException("Unable to register Fabric vehicle menu screen", exception);
-        }
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockEntityRenderer(
+            BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> provider) {
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
+    }
+
+    private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void registerMenuScreen(
+            MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> constructor) {
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), constructor);
     }
 
     private static void handleCombatInput(Minecraft client) {
@@ -787,8 +771,8 @@ public final class FabricClientBootstrap {
             if (percent > 0) {
                 float ratio = Math.max(0.0F, Math.min(1.0F, percent / 100.0F));
                 int fill = Math.max(1, Math.round(TIMER_BAR_WIDTH * ratio));
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, OVERHEAT_TEXTURE, x, y, 0.0F, 0.0F, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, OVERHEAT_TEXTURE, x, y, 0.0F, TIMER_BAR_HEIGHT, fill, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
+                guiGraphics.blit(GuiPipeline.TEXTURED, OVERHEAT_TEXTURE, x, y, 0.0F, 0.0F, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
+                guiGraphics.blit(GuiPipeline.TEXTURED, OVERHEAT_TEXTURE, x, y, 0.0F, TIMER_BAR_HEIGHT, fill, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
             }
 
             if (gun.shouldShowWaterCoolingPrompt(held)) {
@@ -840,10 +824,10 @@ public final class FabricClientBootstrap {
         if (requiredTicks <= 0) {
             return;
         }
-        float ratio = Mth.clamp(holdTicks / (float) requiredTicks, 0.0F, 1.0F);
+        float ratio = MthCompat.clamp(holdTicks / (float) requiredTicks, 0.0F, 1.0F);
         int fill = Math.max(1, Math.round(TIMER_BAR_WIDTH * ratio));
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, HOLD_TEXTURE, x, y, 0.0F, 0.0F, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, HOLD_TEXTURE, x, y, 0.0F, TIMER_BAR_HEIGHT, fill, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
+        guiGraphics.blit(GuiPipeline.TEXTURED, HOLD_TEXTURE, x, y, 0.0F, 0.0F, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
+        guiGraphics.blit(GuiPipeline.TEXTURED, HOLD_TEXTURE, x, y, 0.0F, TIMER_BAR_HEIGHT, fill, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
     }
 
     public static void showOffhandFullPrompt() {
@@ -862,7 +846,7 @@ public final class FabricClientBootstrap {
         }
 
         float strength = Math.min(1.0F, effect.getDuration() / 40.0F);
-        int alpha = Mth.clamp((int) (strength * 210.0F), 32, 210);
+        int alpha = MthCompat.clamp((int) (strength * 210.0F), 32, 210);
         int color = (alpha << 24) | 0x00FFFFFF;
         int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
@@ -1111,9 +1095,9 @@ public final class FabricClientBootstrap {
         Vec3 side = forward.cross(new Vec3(0.0D, 1.0D, 0.0D));
 
         MuzzleFlashProfile flash = muzzleFlashProfile(held);
-        double forwardMul = THIRD_PERSON_MUZZLE_FORWARD_OFFSET + Mth.clamp(-flash.zOffset() * 0.035D, -0.2D, 0.65D);
-        double sideMul = Mth.clamp(flash.xOffset() * 0.0625D, -0.18D, 0.18D);
-        double heightMul = Mth.clamp((flash.yOffset() - 4.75D) * 0.035D, -0.18D, 0.18D);
+        double forwardMul = THIRD_PERSON_MUZZLE_FORWARD_OFFSET + MthCompat.clamp(-flash.zOffset() * 0.035D, -0.2D, 0.65D);
+        double sideMul = MthCompat.clamp(flash.xOffset() * 0.0625D, -0.18D, 0.18D);
+        double heightMul = MthCompat.clamp((flash.yOffset() - 4.75D) * 0.035D, -0.18D, 0.18D);
 
         if (shooter instanceof Player player && player.getMainArm() == HumanoidArm.LEFT) {
             sideMul *= -1.0D;

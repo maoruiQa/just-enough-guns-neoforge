@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
 }
 
-version = "${project.mod_version}+fabric26.3"
+version = "${project.mod_version}+fabric26.4"
 group = project.mod_group
 
 base {
@@ -21,7 +21,7 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    implementation "maven.modrinth:geckolib:kSxHvs99"
+    implementation "maven.modrinth:geckolib:L2ekeT1K" // GeckoLib 5.6-alpha-1 for Fabric 26.4
     implementation "com.electronwill.night-config:toml:3.8.1"
     implementation "com.electronwill.night-config:core:3.8.1"
     include "com.electronwill.night-config:toml:3.8.1"
