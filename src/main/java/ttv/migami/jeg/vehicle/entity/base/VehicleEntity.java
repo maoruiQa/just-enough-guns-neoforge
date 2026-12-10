@@ -6133,7 +6133,10 @@ public class VehicleEntity extends Entity implements MenuProvider, GeoEntity {
             living.fallDistance = 0.0F;
         }
         super.removePassenger(passenger);
-        if (!preserveSeatAssignment) {
+        // The client's seats mirror the server, which resends them after every change. Vanilla clients eject and re-add
+        // every passenger when the passenger list arrives, so dropping the seat here would put the remaining passengers
+        // in the first free seats and undo seats the server had already sent.
+        if (!preserveSeatAssignment && !this.level().isClientSide()) {
             this.seatAssignments.remove(passenger.getUUID());
         }
         this.syncSeatAssignments();

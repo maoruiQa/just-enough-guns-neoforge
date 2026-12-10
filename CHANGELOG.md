@@ -8,6 +8,7 @@
 ### Fixed
 - The "Server ammunition rules" pop-up now always closes with "Got it" or Esc. Before, it could not be dismissed when another mod opened a screen at the same time: the pop-up reopened over that screen every tick, and a pop-up left over from an earlier notice ignored "Got it". Now another mod's screen stays open and the pop-up comes back after it closes. Inventories, loading screens and screens that cannot be closed with Esc are never replaced.
 - JEGN no longer replaces (redirects) the explosion knockback call in `ServerExplosion`. If another mod redirected the same call, the game crashed at startup with "Critical injection failure" in `VehicleExplosionMixin` (`jeg$limitImpulse`); this was reported with Carpet on Fabric. The knockback cap for players hit by enemy vehicle shells now adjusts the knockback value after NeoForge's explosion knockback event, so it works together with such mods.
+- Vehicle passengers now keep their seats on every player's screen when someone else boards or leaves. Before, each client moved the remaining passengers into the first free seats, so a gunner whose pilot got out was shown in the pilot's seat, with the pilot's weapons and HUD and no reload readout for their own weapon, until they changed seat.
 
 ### Changed
 - Set the mod version to `1.8.5`.
@@ -15,6 +16,7 @@
 ### Verification
 - Ran a real client with a temporary test hook (not included in the release), in a world whose saved ammunition rules state had been deleted, as in a new world. The pop-up opened on first join. Another screen opened over it stayed open for 20 ticks, and the pop-up came back when that screen closed. "Got it" closed it, also on a stale pop-up, and the server recorded the confirmation. After a rules change, a screen that kept reopening itself was left alone for 60 ticks and the pop-up opened once afterwards. With `ammunitionRulesPopup = false` no pop-up opened, the rules appeared in chat and the server recorded the confirmation.
 - In the same run, blasts next to the player: an ordinary blast pushed the player 0.58 blocks/tick horizontally; a blast from an enemy vehicle shell was capped at 0.35 horizontal and 0.18 upward; a second shell in the same window added 0.00.
+- In a real client, a player moved to seat 1 of a Mi-28, then a husk boarded into seat 0 and left again. After each step the client showed the same seats as the server; before the fix it showed the player in seat 0 from the moment the husk boarded.
 - Ran `gradlew build`.
 
 ## 1.8.4 - 2026-11-19
