@@ -27,6 +27,7 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue DYNAMIC_CROSSHAIR_DOT_THRESHOLD;
     public static final ModConfigSpec.BooleanValue HIDE_ATTACHMENT_CONFIG_BUTTON;
     public static final ModConfigSpec.StringValue ATTACHMENT_BUTTON_ALIGNMENT;
+    public static final ModConfigSpec.BooleanValue AMMUNITION_RULES_POPUP;
 
     public static final ModConfigSpec.DoubleValue PHANTOM_GUNNER_NATURAL_CHANCE;
     public static final ModConfigSpec.DoubleValue PHANTOM_GUNNER_MAX_CHANCE;
@@ -141,6 +142,12 @@ public final class Config {
         ATTACHMENT_BUTTON_ALIGNMENT = clientBuilder
                 .comment("Attachment-screen button alignment: left or right.")
                 .define("attachmentButtonAlignment", "right");
+        clientBuilder.pop();
+        clientBuilder.push("notifications");
+        AMMUNITION_RULES_POPUP = clientBuilder
+                .comment("If false, the server ammunition rules pop-up never opens, on any server or world, including newly created worlds.",
+                        "The rules are shown once in chat instead and are acknowledged automatically.")
+                .define("ammunitionRulesPopup", true);
         clientBuilder.pop();
         CLIENT_SPEC = clientBuilder.build();
 
@@ -998,6 +1005,10 @@ public final class Config {
 
     public static boolean hideAttachmentConfigButton() {
         return HIDE_ATTACHMENT_CONFIG_BUTTON.get();
+    }
+
+    public static boolean ammunitionRulesPopup() {
+        return AMMUNITION_RULES_POPUP.get();
     }
 
     public static boolean leftAttachmentButtons() {
