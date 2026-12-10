@@ -1,17 +1,15 @@
 package ttv.migami.jeg.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import java.util.IdentityHashMap;
-import java.util.Map;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import ttv.migami.jeg.init.ModDamageTypes;
@@ -21,18 +19,15 @@ import ttv.migami.jeg.vehicle.ai.EnemyVehicleCombat;
 @Mixin(Explosion.class)
 public abstract class VehicleExplosionMixin {
     @Shadow @Final private DamageSource damageSource;
-    @Unique private final Map<Entity, Vec3> jeg$impulses = new IdentityHashMap<>();
 
-    @Redirect(method = "explode", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"))
-    private void jeg$limitImpulse(Entity entity, Vec3 impulse) {
-        Vec3 limited = EnemyVehicleCombat.limitImpulse(entity, this.damageSource, impulse.subtract(entity.getDeltaMovement()));
-        this.jeg$impulses.put(entity, limited);
-        entity.setDeltaMovement(entity.getDeltaMovement().add(limited));
-    }
-
-    @Redirect(method = "explode", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"))
-    private Object jeg$syncLimitedImpulse(Map<Object, Object> players, Object player, Object impulse) {
-        return players.put(player, this.jeg$impulses.getOrDefault(player, (Vec3) impulse));
+    /**
+     * Caps explosion knockback after NeoForge's explosion knockback event, so the capped vector is both applied to the entity
+     * and sent to hit players. This must not redirect the push call itself: other mods (Carpet on Fabric) redirect that
+     * call, and two redirects on one call fail to apply and crash the game.
+     */
+    @ModifyExpressionValue(method = "explode", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/event/EventHooks;getExplosionKnockback(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/Explosion;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"))
+    private Vec3 jeg$limitImpulse(Vec3 impulse, @Local Entity entity) {
+        return EnemyVehicleCombat.limitImpulse(entity, this.damageSource, impulse);
     }
 
     @ModifyConstant(method = "explode", constant = @Constant(floatValue = .7F))
