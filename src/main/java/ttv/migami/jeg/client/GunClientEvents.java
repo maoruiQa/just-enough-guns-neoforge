@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -45,7 +45,7 @@ import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -66,6 +66,7 @@ import ttv.migami.jeg.item.GunItem;
 import ttv.migami.jeg.item.MagazineItem;
 import ttv.migami.jeg.item.attachment.GunAttachments;
 import ttv.migami.jeg.network.NetworkHandler;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.client.audio.VehicleEngineSoundInstance;
 import ttv.migami.jeg.vehicle.client.audio.VehicleFireSoundInstance;
 import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
@@ -280,7 +281,7 @@ public final class GunClientEvents {
     }
 
     @SubscribeEvent
-    public static void onRenderGuiLayerPre(RenderGuiLayerEvent.Pre event) {
+    public static void onRenderGuiLayerPre(RenderHudLayerEvent.Pre event) {
         if (!isCrosshairLayer(event)) {
             return;
         }
@@ -336,8 +337,8 @@ public final class GunClientEvents {
         MedalManager.render(event.getGuiGraphics());
         ClientHudRenderer.render(event.getGuiGraphics());
         if (player.getMainHandItem().getItem() instanceof GunItem || player.getOffhandItem().getItem() instanceof GunItem) {
-            ScopeOverlayRenderer.render(event.getGuiGraphics(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
-            CrosshairHandler.render(event.getGuiGraphics(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+            ScopeOverlayRenderer.render(event.getGuiGraphics(), event.getGuiGraphics().deltaTracker().getGameTimeDeltaPartialTick(false));
+            CrosshairHandler.render(event.getGuiGraphics(), event.getGuiGraphics().deltaTracker().getGameTimeDeltaPartialTick(false));
             event.setCanceled(true);
         }
     }
@@ -935,9 +936,9 @@ public final class GunClientEvents {
         Vec3 side = forward.cross(new Vec3(0.0D, 1.0D, 0.0D));
 
         MuzzleFlashProfile flash = muzzleFlashProfile(held);
-        double forwardMul = THIRD_PERSON_MUZZLE_FORWARD_OFFSET + Mth.clamp(-flash.zOffset() * 0.035D, -0.2D, 0.65D);
-        double sideMul = Mth.clamp(flash.xOffset() * 0.0625D, -0.18D, 0.18D);
-        double heightMul = Mth.clamp((flash.yOffset() - 4.75D) * 0.035D, -0.18D, 0.18D);
+        double forwardMul = THIRD_PERSON_MUZZLE_FORWARD_OFFSET + MthCompat.clamp(-flash.zOffset() * 0.035D, -0.2D, 0.65D);
+        double sideMul = MthCompat.clamp(flash.xOffset() * 0.0625D, -0.18D, 0.18D);
+        double heightMul = MthCompat.clamp((flash.yOffset() - 4.75D) * 0.035D, -0.18D, 0.18D);
 
         if (shooter instanceof Player player && player.getMainArm() == HumanoidArm.LEFT) {
             sideMul *= -1.0D;
@@ -1320,24 +1321,24 @@ public final class GunClientEvents {
     private record CubeFrontSample(Vector3f center, float frontZ, float weight) {}
 
     private static void renderOverheatBar(GuiGraphicsExtractor guiGraphics, int heatPercent) {
-        float ratio = Mth.clamp(heatPercent / 100.0F, 0.0F, 1.0F);
+        float ratio = MthCompat.clamp(heatPercent / 100.0F, 0.0F, 1.0F);
         int x = guiGraphics.guiWidth() / 2 - TIMER_BAR_WIDTH / 2;
         int y = guiGraphics.guiHeight() / 2 + 24;
         int filled = Math.max(1, Math.round(TIMER_BAR_WIDTH * ratio));
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, OVERHEAT_TEXTURE, x, y, 0.0F, 0.0F, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, OVERHEAT_TEXTURE, x, y, 0.0F, TIMER_BAR_HEIGHT, filled, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
+        guiGraphics.blit(GuiPipeline.TEXTURED, OVERHEAT_TEXTURE, x, y, 0.0F, 0.0F, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
+        guiGraphics.blit(GuiPipeline.TEXTURED, OVERHEAT_TEXTURE, x, y, 0.0F, TIMER_BAR_HEIGHT, filled, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
     }
 
     private static void renderHoldBar(GuiGraphicsExtractor guiGraphics, int holdTicks, int requiredTicks) {
         if (requiredTicks <= 0) {
             return;
         }
-        float ratio = Mth.clamp(holdTicks / (float) requiredTicks, 0.0F, 1.0F);
+        float ratio = MthCompat.clamp(holdTicks / (float) requiredTicks, 0.0F, 1.0F);
         int x = guiGraphics.guiWidth() / 2 - TIMER_BAR_WIDTH / 2;
         int y = guiGraphics.guiHeight() / 2 + 24;
         int filled = Math.max(1, Math.round(TIMER_BAR_WIDTH * ratio));
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, HOLD_TEXTURE, x, y, 0.0F, 0.0F, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, HOLD_TEXTURE, x, y, 0.0F, TIMER_BAR_HEIGHT, filled, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
+        guiGraphics.blit(GuiPipeline.TEXTURED, HOLD_TEXTURE, x, y, 0.0F, 0.0F, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
+        guiGraphics.blit(GuiPipeline.TEXTURED, HOLD_TEXTURE, x, y, 0.0F, TIMER_BAR_HEIGHT, filled, TIMER_BAR_HEIGHT, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT * 2);
     }
 
     private static void renderCenteredOverlayPrompt(GuiGraphicsExtractor guiGraphics, Component text, int color) {
@@ -1349,7 +1350,7 @@ public final class GunClientEvents {
     }
 
     private static void renderWaterCoolingBar(GuiGraphicsExtractor guiGraphics, int progressPercent) {
-        float ratio = Mth.clamp(progressPercent / 100.0F, 0.0F, 1.0F);
+        float ratio = MthCompat.clamp(progressPercent / 100.0F, 0.0F, 1.0F);
         int x = guiGraphics.guiWidth() / 2 - TIMER_BAR_WIDTH / 2;
         int y = guiGraphics.guiHeight() / 2 + 17;
         int filled = Math.max(1, Math.round(TIMER_BAR_WIDTH * ratio));
@@ -1359,7 +1360,7 @@ public final class GunClientEvents {
     }
 
     private static int coolingColor(float ratio) {
-        float clamped = Mth.clamp(ratio, 0.0F, 1.0F);
+        float clamped = MthCompat.clamp(ratio, 0.0F, 1.0F);
         int red = Mth.floor(255.0F * (1.0F - clamped));
         int green = Mth.floor(255.0F * clamped);
         int blue = 32;
@@ -1506,12 +1507,12 @@ public final class GunClientEvents {
         }
 
         float strength = Math.min(1.0F, effect.getDuration() / 40.0F);
-        int alpha = Mth.clamp((int) (strength * 210.0F), 32, 210);
+        int alpha = MthCompat.clamp((int) (strength * 210.0F), 32, 210);
         int color = (alpha << 24) | 0x00FFFFFF;
         guiGraphics.fill(0, 0, guiGraphics.guiWidth(), guiGraphics.guiHeight(), color);
     }
 
-    private static boolean isCrosshairLayer(RenderGuiLayerEvent event) {
+    private static boolean isCrosshairLayer(RenderHudLayerEvent event) {
         return event.getName() != null && "crosshair".equals(event.getName().getPath());
     }
 

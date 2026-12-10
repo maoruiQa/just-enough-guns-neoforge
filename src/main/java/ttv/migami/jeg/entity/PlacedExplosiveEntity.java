@@ -19,6 +19,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoveSimulationType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -45,6 +46,7 @@ import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.util.GeckoLibUtil;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.util.SpecialExplosion;
 import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
 
@@ -123,7 +125,7 @@ public final class PlacedExplosiveEntity extends Entity implements GeoEntity {
         } else if (kind == SpecialExplosiveItem.Kind.TM_62) {
             entity.setTimed(remoteOrFuse);
             // SW random yaw on throw
-            float randomRot = (float) Mth.clamp((2.0D * level.getRandom().nextDouble() - 1.0D) * 180.0D, -180.0D, 180.0D);
+            float randomRot = (float) MthCompat.clamp((2.0D * level.getRandom().nextDouble() - 1.0D) * 180.0D, -180.0D, 180.0D);
             entity.setYRot(randomRot);
             entity.setXRot(0.0F);
         } else {
@@ -624,6 +626,12 @@ public final class PlacedExplosiveEntity extends Entity implements GeoEntity {
                 this.random.nextFloat() * 0.2F,
                 this.random.nextFloat() * 0.2F
         );
+    }
+
+    @Override
+    public MoveSimulationType getMoveSimulationType() {
+        // Flight and mine physics run on both sides, like vanilla TNT and projectiles.
+        return MoveSimulationType.SERVER_AND_CLIENT;
     }
 
     @Override

@@ -17,7 +17,7 @@ public final class VehicleChargingStationScreen extends AbstractContainerScreen<
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         int x = this.leftPos;
         int y = this.topPos;
         guiGraphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xDD20252B);
@@ -26,7 +26,7 @@ public final class VehicleChargingStationScreen extends AbstractContainerScreen<
         int maxEnergy = this.menu.maxVehicleEnergy();
         if (maxEnergy <= 0) {
             guiGraphics.text(this.font, NO_TARGET, x + 10, y + 44, 0xFFE6E6E6);
-            super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+            super.extractContents(guiGraphics);
             return;
         }
 
@@ -35,6 +35,6 @@ public final class VehicleChargingStationScreen extends AbstractContainerScreen<
         guiGraphics.fill(x + 10, y + 26, x + 10 + fill, y + 34, 0xFF4FC3F7);
         guiGraphics.text(this.font, Component.translatable("gui.jeg.vehicle_charging_station.energy", energy, maxEnergy), x + 10, y + 44, 0xFFE6E6E6);
         guiGraphics.text(this.font, this.menu.isCharging() ? STATUS_CHARGING : STATUS_IDLE, x + 10, y + 56, 0xFFE6E6E6);
-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractContents(guiGraphics);
     }
 }

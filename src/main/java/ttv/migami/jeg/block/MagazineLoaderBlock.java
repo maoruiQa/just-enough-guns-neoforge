@@ -64,7 +64,7 @@ public final class MagazineLoaderBlock extends BaseEntityBlock {
     @Override
     protected @NotNull InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof MagazineLoaderBlockEntity loader) {
-            serverPlayer.openMenu(loader, buffer -> buffer.writeBlockPos(pos));
+            serverPlayer.openMenu(loader);
         }
         return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
     }

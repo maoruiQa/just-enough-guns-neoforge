@@ -42,6 +42,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.item.component.FireworkExplosion;
 import ttv.migami.jeg.Config;
 import ttv.migami.jeg.block.DynamicLightBlock;
 import ttv.migami.jeg.entity.BulletEntity;
@@ -52,6 +53,7 @@ import ttv.migami.jeg.gun.GunHeadshotHelper;
 import ttv.migami.jeg.gun.GunStats;
 import ttv.migami.jeg.gun.GunRangeHelper;
 import ttv.migami.jeg.gun.RecoilProfiles;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.util.VehicleMissileProfile;
 import ttv.migami.jeg.init.ModBlocks;
 import ttv.migami.jeg.init.ModDataComponents;
@@ -534,7 +536,7 @@ public class GunItem extends Item {
 
     private void setAmmo(ItemStack stack, int value) {
         if (usesLoadedAmmo()) {
-            stack.set(ModDataComponents.GUN_AMMO.get(), Mth.clamp(value, 0, modifiedMagazineSize(stack)));
+            stack.set(ModDataComponents.GUN_AMMO.get(), MthCompat.clamp(value, 0, modifiedMagazineSize(stack)));
         }
     }
 
@@ -601,7 +603,7 @@ public class GunItem extends Item {
         if (total <= 0 || remaining <= 0) {
             return 0;
         }
-        return Mth.clamp(Math.round(((total - remaining) * 100.0F) / total), 0, 100);
+        return MthCompat.clamp(Math.round(((total - remaining) * 100.0F) / total), 0, 100);
     }
 
     public static boolean tryStartWaterCooling(Level level, Player player, InteractionHand hand) {
@@ -750,11 +752,11 @@ public class GunItem extends Item {
     }
 
     private static int getTrackedHeat(ItemStack stack) {
-        return Mth.clamp(stack.getOrDefault(ModDataComponents.GUN_HEAT.get(), 0), 0, OVERHEAT_TRACKED_MAX);
+        return MthCompat.clamp(stack.getOrDefault(ModDataComponents.GUN_HEAT.get(), 0), 0, OVERHEAT_TRACKED_MAX);
     }
 
     private static void setTrackedHeat(ItemStack stack, int heat) {
-        int clamped = Mth.clamp(heat, 0, OVERHEAT_TRACKED_MAX);
+        int clamped = MthCompat.clamp(heat, 0, OVERHEAT_TRACKED_MAX);
         stack.set(ModDataComponents.GUN_HEAT.get(), clamped);
     }
 
@@ -763,7 +765,7 @@ public class GunItem extends Item {
     }
 
     private static int applyHeatDelta(int current, int delta) {
-        int next = Mth.clamp(current + delta, 0, OVERHEAT_TRACKED_MAX);
+        int next = MthCompat.clamp(current + delta, 0, OVERHEAT_TRACKED_MAX);
         if (current < OVERHEAT_MAX && next >= OVERHEAT_MAX) {
             next = Math.max(next, OVERHEAT_MAX + OVERHEAT_RECOVERY_BUFFER);
         }
@@ -1168,7 +1170,7 @@ public class GunItem extends Item {
 
         playSound(level, player, Optional.ofNullable(resolveSound(Reference.id("item.pistol.cock"))), 1.0F);
         HudMessageHelper.showActionBar(player, Component.translatable("chat.jeg.jam").withStyle(ChatFormatting.GRAY));
-        player.getCooldowns().addCooldown(stack, Mth.clamp(stats.fireDelay() * 10, 1, 60));
+        player.getCooldowns().addCooldown(stack, MthCompat.clamp(stats.fireDelay() * 10, 1, 60));
         return true;
     }
 
@@ -1190,12 +1192,12 @@ public class GunItem extends Item {
         double force = stats.recoilKick() * modifiers.kickMultiplier() * RecoilProfiles.multiplier(stats.id()) * 0.20D;
         if (isRocketKnockbackWeapon(stats.id())) {
             force *= 4.2D;
-            force = Mth.clamp(force, 0.100D, 0.380D);
+            force = MthCompat.clamp(force, 0.100D, 0.380D);
         } else if (isShotgunWeapon(stats.id())) {
             force *= 2.0D;
-            force = Mth.clamp(force, 0.030D, 0.180D);
+            force = MthCompat.clamp(force, 0.030D, 0.180D);
         } else {
-            force = Mth.clamp(force, 0.010D, 0.110D);
+            force = MthCompat.clamp(force, 0.010D, 0.110D);
         }
         if (player.isCrouching() && player.level().getBlockState(player.getOnPos()).isSolid()) {
             force *= 0.5D;
@@ -1607,7 +1609,7 @@ public class GunItem extends Item {
         Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
         String path = itemId.getPath();
         String dyeName = path.endsWith("_dye") ? path.substring(0, path.length() - 4) : path;
-        return DyeColor.byName(dyeName, DyeColor.RED).getFireworkColor();
+        return FireworkExplosion.defaultFireworkTint(DyeColor.byName(dyeName, DyeColor.RED));
     }
 
     private Vec3 computeShotgunCenterDirection(LivingEntity shooter, Vec3 origin, @Nullable LivingEntity target, RandomSource random, GunStats stats, ItemStack stack) {
@@ -2228,7 +2230,7 @@ public class GunItem extends Item {
         if (ammoId != null) {
             stack.set(ModDataComponents.MAGAZINE_AMMO_ITEM.get(), ammoId.toString());
         }
-        stack.set(ModDataComponents.MAGAZINE_AMMO_COUNT.get(), Mth.clamp(ammoCount, 0, compatibleMagazine.getCapacity()));
+        stack.set(ModDataComponents.MAGAZINE_AMMO_COUNT.get(), MthCompat.clamp(ammoCount, 0, compatibleMagazine.getCapacity()));
         return stack;
     }
 
@@ -2417,7 +2419,7 @@ public class GunItem extends Item {
         if ("rocket_launcher".equals(stats.id().getPath())) {
             return ROCKET_RELOAD_START_TICKS;
         }
-        int defaultTicks = Mth.clamp(totalTicks / 4, 4, 12);
+        int defaultTicks = MthCompat.clamp(totalTicks / 4, 4, 12);
         return Math.max(defaultTicks, RELOAD_START_ANIMATION_MIN_TICKS.getOrDefault(stats.id().getPath(), defaultTicks));
     }
 
@@ -2425,7 +2427,7 @@ public class GunItem extends Item {
         if ("rocket_launcher".equals(stats.id().getPath())) {
             return ROCKET_RELOAD_STOP_TICKS;
         }
-        int defaultTicks = Mth.clamp(totalTicks / 4, 4, 12);
+        int defaultTicks = MthCompat.clamp(totalTicks / 4, 4, 12);
         return Math.max(defaultTicks, RELOAD_STOP_ANIMATION_MIN_TICKS.getOrDefault(stats.id().getPath(), defaultTicks));
     }
 
@@ -2474,8 +2476,8 @@ public class GunItem extends Item {
             return 0.0F;
         }
         int totalTicks = Math.max(1, getDrawAnimationTicks(stack));
-        float visualRemaining = Math.max(0.0F, remainingTicks - Mth.clamp(partialTick, 0.0F, 1.0F));
-        return Mth.clamp(visualRemaining / (float) totalTicks, 0.0F, 1.0F);
+        float visualRemaining = Math.max(0.0F, remainingTicks - MthCompat.clamp(partialTick, 0.0F, 1.0F));
+        return MthCompat.clamp(visualRemaining / (float) totalTicks, 0.0F, 1.0F);
     }
 
     private static void clearDrawState(ItemStack stack) {

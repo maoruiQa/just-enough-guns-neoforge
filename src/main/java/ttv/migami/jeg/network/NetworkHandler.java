@@ -327,7 +327,7 @@ public final class NetworkHandler {
                 return;
             }
             if (player.getVehicle() instanceof VehicleEntity vehicle && vehicle.getId() == payload.vehicleId()) {
-                player.openMenu(vehicle, buffer -> buffer.writeVarInt(vehicle.vehicleContainerSlots()));
+                player.openMenu(vehicle);
             }
         });
     }

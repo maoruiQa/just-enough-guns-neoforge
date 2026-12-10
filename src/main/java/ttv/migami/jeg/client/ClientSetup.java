@@ -4,8 +4,8 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ttv.migami.jeg.Reference;
@@ -42,51 +42,46 @@ public final class ClientSetup {
 
     private ClientSetup() {}
 
-    @SubscribeEvent
-    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        try {
-            LOGGER.debug("Registering entity renderers for Just Enough Guns");
+    /** Entity renderers. Since NeoForge 26.4 these go into a client registry, registered by {@link JustEnoughGunsClient}. */
+    public static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS = DependentDeferredRegister.createEntityRenderers(Reference.MOD_ID);
+    /** Block entity renderers, registered by {@link JustEnoughGunsClient}. */
+    public static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS = DependentDeferredRegister.createBlockEntityRenderers(Reference.MOD_ID);
 
-            event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_ASSEMBLING_TABLE.get(), VehicleAssemblingTableBlockEntityRenderer::new);
-            event.registerEntityRenderer(ModEntities.GHOUL.get(), GhoulRenderer::new);
-            event.registerEntityRenderer(ModEntities.BULLET.get(), BulletRenderer::new);
-            event.registerEntityRenderer(ModEntities.GRENADE.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
-            event.registerEntityRenderer(ModEntities.STUN_GRENADE.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
-            event.registerEntityRenderer(ModEntities.SMOKE_GRENADE.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
-            event.registerEntityRenderer(ModEntities.MOLOTOV_COCKTAIL.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
-            event.registerEntityRenderer(ModEntities.WATER_BOMB.get(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
-            event.registerEntityRenderer(ModEntities.PHANTOM_GUNNER.get(), PhantomGunnerGeoRenderer::new);
-            event.registerEntityRenderer(ModEntities.PHANTOM_GUNNER_MINION.get(), PhantomGunnerGeoRenderer::new);
-            event.registerEntityRenderer(ModEntities.TERROR_PHANTOM.get(), TerrorPhantomGeoRenderer::new);
-            event.registerEntityRenderer(ModEntities.TERROR_PHANTOM_GUARDIAN.get(), TerrorPhantomGeoRenderer::new);
-            event.registerEntityRenderer(ModEntities.RAID_ENTITY.get(), RaidEntityRenderer::new);
-            event.registerEntityRenderer(ModEntities.TEST_WHEEL_VEHICLE.get(), VehicleGeoRenderer::new);
-            event.registerEntityRenderer(ModEntities.LIGHT_COMBAT_VEHICLE.get(), VehicleGeoRenderer::new);
-            event.registerEntityRenderer(ModEntities.TEST_HELICOPTER.get(), VehicleGeoRenderer::new);
-            event.registerEntityRenderer(ModEntities.TEST_BOAT.get(), VehicleGeoRenderer::new);
-            event.registerEntityRenderer(ModEntities.TEST_ARTILLERY.get(), VehicleGeoRenderer::new);
-            event.registerEntityRenderer(ModEntities.TEST_AIRCRAFT.get(), VehicleGeoRenderer::new);
-            event.registerEntityRenderer(ModEntities.TRUCK.get(), TruckRenderer::new);
-            event.registerEntityRenderer(ModEntities.LAV150.get(), Lav150Renderer::new);
-            event.registerEntityRenderer(ModEntities.SPEEDBOAT.get(), SpeedboatRenderer::new);
-            event.registerEntityRenderer(ModEntities.AH6.get(), Ah6Renderer::new);
-            event.registerEntityRenderer(ModEntities.A10.get(), A10Renderer::new);
-            event.registerEntityRenderer(ModEntities.BMP2.get(), Bmp2Renderer::new);
-            event.registerEntityRenderer(ModEntities.MI28.get(), Mi28Renderer::new);
-            event.registerEntityRenderer(ModEntities.TOM6.get(), Tom6Renderer::new);
-            event.registerEntityRenderer(ModEntities.LASER_TOWER.get(), LaserTowerRenderer::new);
-            event.registerEntityRenderer(ModEntities.HPJ11.get(), Hpj11Renderer::new);
-            event.registerEntityRenderer(ModEntities.WAVEFORCE_TOWER.get(), WaveforceTowerRenderer::new);
-            event.registerEntityRenderer(ModEntities.VEHICLE_DECOY.get(), VehicleDecoyRenderer::new);
-            event.registerEntityRenderer(ModEntities.VEHICLE_MISSILE.get(), VehicleMissileRenderer::new);
-            event.registerEntityRenderer(ModEntities.PLACED_EXPLOSIVE.get(), SpecialExplosiveGeoRenderer::new);
-            event.registerEntityRenderer(ModEntities.DRONE.get(), DroneGeoRenderer::new);
-
-            LOGGER.debug("Successfully registered vehicle and gun entity renderers");
-        } catch (Exception e) {
-            LOGGER.error("Failed to register entity renderers", e);
-            throw e;
-        }
+    static {
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ModBlockEntities.VEHICLE_ASSEMBLING_TABLE, VehicleAssemblingTableBlockEntityRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.GHOUL, GhoulRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.BULLET, BulletRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.GRENADE, context -> new ThrownItemRenderer<>(context, 1.0F, true));
+        ENTITY_RENDERERS.registerRenderer(ModEntities.STUN_GRENADE, context -> new ThrownItemRenderer<>(context, 1.0F, true));
+        ENTITY_RENDERERS.registerRenderer(ModEntities.SMOKE_GRENADE, context -> new ThrownItemRenderer<>(context, 1.0F, true));
+        ENTITY_RENDERERS.registerRenderer(ModEntities.MOLOTOV_COCKTAIL, context -> new ThrownItemRenderer<>(context, 1.0F, true));
+        ENTITY_RENDERERS.registerRenderer(ModEntities.WATER_BOMB, context -> new ThrownItemRenderer<>(context, 1.0F, true));
+        ENTITY_RENDERERS.registerRenderer(ModEntities.PHANTOM_GUNNER, PhantomGunnerGeoRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.PHANTOM_GUNNER_MINION, PhantomGunnerGeoRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.TERROR_PHANTOM, TerrorPhantomGeoRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.TERROR_PHANTOM_GUARDIAN, TerrorPhantomGeoRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.RAID_ENTITY, RaidEntityRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.TEST_WHEEL_VEHICLE, VehicleGeoRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.LIGHT_COMBAT_VEHICLE, VehicleGeoRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.TEST_HELICOPTER, VehicleGeoRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.TEST_BOAT, VehicleGeoRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.TEST_ARTILLERY, VehicleGeoRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.TEST_AIRCRAFT, VehicleGeoRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.TRUCK, TruckRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.LAV150, Lav150Renderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.SPEEDBOAT, SpeedboatRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.AH6, Ah6Renderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.A10, A10Renderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.BMP2, Bmp2Renderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.MI28, Mi28Renderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.TOM6, Tom6Renderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.LASER_TOWER, LaserTowerRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.HPJ11, Hpj11Renderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.WAVEFORCE_TOWER, WaveforceTowerRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.VEHICLE_DECOY, VehicleDecoyRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.VEHICLE_MISSILE, VehicleMissileRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.PLACED_EXPLOSIVE, SpecialExplosiveGeoRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.DRONE, DroneGeoRenderer::new);
     }
 
     @SubscribeEvent

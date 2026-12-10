@@ -15,6 +15,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import ttv.migami.jeg.Reference;
 import ttv.migami.jeg.client.KeyBindings;
 import ttv.migami.jeg.network.NetworkHandler;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.client.screen.VehicleScreen;
 import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
 import ttv.migami.jeg.vehicle.entity.base.VehicleInput;
@@ -72,8 +73,8 @@ public final class VehicleInputHandler {
         boolean freeLook = controlsActive && KeyBindings.VEHICLE_FREE_LOOK.isDown();
         boolean vehicleZoom = controlsActive && minecraft.options.keyUse.isDown() && vehicle.canPassengerUseSelectedVehicleWeapon(player);
         VehicleClientState.update(vehicle, freeLook, vehicleZoom, controlsActive && KeyBindings.VEHICLE_SEEK.isDown());
-        double mouseX = minecraft.mouseHandler.xpos();
-        double mouseY = minecraft.mouseHandler.ypos();
+        double mouseX = minecraft.mouseHandler.xpos;
+        double mouseY = minecraft.mouseHandler.ypos;
         if (!controlsActive) {
             VehicleClientState.syncMousePosition(mouseX, mouseY);
         } else if (isAircraftDriver(player, vehicle) && minecraft.mouseHandler.isMouseGrabbed()) {
@@ -124,7 +125,7 @@ public final class VehicleInputHandler {
             vehicleInventoryClick = false;
         }
         if (vehicleInventoryClick) {
-            VehicleClientState.syncMousePosition(minecraft.mouseHandler.xpos(), minecraft.mouseHandler.ypos());
+            VehicleClientState.syncMousePosition(minecraft.mouseHandler.xpos, minecraft.mouseHandler.ypos);
             if (minecraft.gui.screen() instanceof VehicleScreen) {
                 player.closeContainer();
                 minecraft.setScreenAndShow(null);
@@ -140,7 +141,7 @@ public final class VehicleInputHandler {
             playerInventoryClick = false;
         }
         if (playerInventoryClick) {
-            VehicleClientState.syncMousePosition(minecraft.mouseHandler.xpos(), minecraft.mouseHandler.ypos());
+            VehicleClientState.syncMousePosition(minecraft.mouseHandler.xpos, minecraft.mouseHandler.ypos);
             if (minecraft.gui.screen() instanceof InventoryScreen) {
                 player.closeContainer();
                 minecraft.setScreenAndShow(null);
@@ -314,15 +315,15 @@ public final class VehicleInputHandler {
             return vehicle.getYRot();
         }
         float relativeYaw = Mth.wrapDegrees(player.getYRot() - vehicle.getYRot() - (vehicle.usesSwControls() ? seat.orientation() : 0));
-        float clampedYaw = Mth.clamp(relativeYaw, seat.minYaw(), seat.maxYaw());
+        float clampedYaw = MthCompat.clamp(relativeYaw, seat.minYaw(), seat.maxYaw());
         return vehicle.getYRot() + (vehicle.usesSwControls() ? seat.orientation() : 0) + clampedYaw;
     }
 
     private static float aircraftBoundPitch(LocalPlayer player, VehicleEntity vehicle, ttv.migami.jeg.vehicle.data.subdata.SeatInfo seat) {
         if (isAircraftDriver(player, vehicle) && seat.sensitivityY() == 0.0F && seat.sensitivityZ() == 0.0F && !VehicleClientState.freeLookDown()) {
-            return Mth.clamp(vehicle.getXRot(), seat.minPitch(), seat.maxPitch());
+            return MthCompat.clamp(vehicle.getXRot(), seat.minPitch(), seat.maxPitch());
         }
-        return vehicle.usesSwControls() ? Mth.clamp(player.getXRot(), -seat.maxPitch(), -seat.minPitch()) : Mth.clamp(player.getXRot(), seat.minPitch(), seat.maxPitch());
+        return vehicle.usesSwControls() ? MthCompat.clamp(player.getXRot(), -seat.maxPitch(), -seat.minPitch()) : MthCompat.clamp(player.getXRot(), seat.minPitch(), seat.maxPitch());
     }
 
     private static boolean isAircraftDriver(LocalPlayer player, VehicleEntity vehicle) {
@@ -343,14 +344,14 @@ public final class VehicleInputHandler {
             return;
         }
         if (minecraft.options.keyInventory.matches(event.getKeyEvent())) {
-            VehicleClientState.syncMousePosition(minecraft.mouseHandler.xpos(), minecraft.mouseHandler.ypos());
+            VehicleClientState.syncMousePosition(minecraft.mouseHandler.xpos, minecraft.mouseHandler.ypos);
             NetworkHandler.sendVehicleOpenMenu(vehicle.getId());
             clearPendingVehicleInventoryClicks();
             event.setCanceled(true);
             return;
         }
         if (KeyBindings.VEHICLE_PLAYER_INVENTORY.matches(event.getKeyEvent())) {
-            VehicleClientState.syncMousePosition(minecraft.mouseHandler.xpos(), minecraft.mouseHandler.ypos());
+            VehicleClientState.syncMousePosition(minecraft.mouseHandler.xpos, minecraft.mouseHandler.ypos);
             minecraft.gui.setScreen(null);
             clearPendingPlayerInventoryClicks();
             event.setCanceled(true);
@@ -359,7 +360,7 @@ public final class VehicleInputHandler {
 
     public static void syncMouseToCurrentCursor() {
         Minecraft minecraft = Minecraft.getInstance();
-        VehicleClientState.syncMousePosition(minecraft.mouseHandler.xpos(), minecraft.mouseHandler.ypos());
+        VehicleClientState.syncMousePosition(minecraft.mouseHandler.xpos, minecraft.mouseHandler.ypos);
     }
 
     public static void clearPendingPlayerInventoryClicks() {

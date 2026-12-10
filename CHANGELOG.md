@@ -12,9 +12,24 @@
 ### Changed
 - Set the mod version to `1.8.5`.
 
+### Port to Minecraft 26.4
+- New NeoForge 26.4 line, carried forward from NeoForge 26.3 with the same features and content. It builds against NeoForge `26.4.0.9-beta` with ModDevGradle `2.0.150` and GeckoLib `geckolib-neoforge-26.4:5.6-alpha-1`, and the jar is named `jegn-1.8.5+neoforge26.4.jar`. The resource pack format is `104.0`.
+- Entity renderers, block entity renderers, menu screens and particle providers are now registered through NeoForge's client registries, which replace the old registration events.
+- C4, claymores and TM-62 mines are fired from dispensers through data-driven dispense behaviors (`data/jeg/dispense_behavior/`), because 26.4 removed `DispenserBlock.registerBehavior`.
+- The sonic ring, confetti, hit marker and popcorn particles still show nothing, as on the 26.x line before; 26.4 requires a provider for every particle type, so they now have one that spawns no particle.
+- Menus that need a block position or the vehicle's slot count send it with `writeClientSideData`; container slots declare their section for 26.4's slot grouping.
+- The first-person arm hiding for the rocket launcher and Typhoonee targets 26.4's renamed `submitPlayerArm`.
+- The `/justEnoughGuns` commands use 26.4's own argument types (`IntegerArgument`, `DoubleArgument`, `BooleanArgument`, `StringArgument`) and build their tab-completion through `SuggestionProviders.serverOnly`. 26.4 rejects Brigadier's plain argument types and suggestion lambdas when it builds the command tree, and then no world can be loaded.
+- Placed C4, claymores and TM-62 mines declare that their flight is simulated on both server and client, as vanilla TNT does. 26.4 development builds otherwise stop when a thrown or dispensed mine moves on the client.
+- Vehicle seats stay correct on the client when the passenger list is resent. 26.4 sends the passenger list at the end of the server tick, after JEGN's seat update, and the client then re-added every passenger to the first free seat. A player who changed seat as they boarded was shown as the driver, with the driver's weapon and no reload readout for their own.
+
 ### Verification
 - Ran a real client with a temporary test hook (not included in the release), in a world whose saved ammunition rules state had been deleted, as in a new world. The pop-up opened on first join. Another screen opened over it stayed open for 20 ticks, and the pop-up came back when that screen closed. "Got it" closed it, also on a stale pop-up, and the server recorded the confirmation. After a rules change, a screen that kept reopening itself was left alone for 60 ticks and the pop-up opened once afterwards. With `ammunitionRulesPopup = false` no pop-up opened, the rules appeared in chat and the server recorded the confirmation.
 - In the same run, blasts next to the player: an ordinary blast pushed the player 0.58 blocks/tick horizontally; a blast from an enemy vehicle shell was capped at 0.35 horizontal and 0.18 upward; a second shell in the same window added 0.00.
+- On 26.4, the same pop-up and blast checks gave the same results, and all 27 JEGN mixins found their target classes in the running client.
+- On 26.4, a second test hook spawned every JEGN entity type: all 33 have a renderer and the 5 mob types have their attributes. 14 particle types created a particle and the 5 listed above created none, as intended. The magazine loader, vehicle assembling table, vehicle charging station, attachment and vehicle screens opened. Holding attack with an assault rifle fired 10 shots, and three powered dispensers each placed one C4, claymore and TM-62.
+- On 26.4, the vehicle fire check gave the same results as 26.3: the LAV-150 destroyed its target with 40 shells and the BMP-2 with 27, and every helicopter seat, including the Mi-28 gunner seat, showed its reload countdown in first and third person.
+- On 26.4, the server configuration screen was captured in Chinese and in English.
 - Ran `gradlew build`.
 
 ## 1.8.4 - 2026-11-19

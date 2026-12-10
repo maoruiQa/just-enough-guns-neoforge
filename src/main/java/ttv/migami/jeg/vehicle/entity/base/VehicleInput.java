@@ -32,8 +32,8 @@ public record VehicleInput(
     public static final VehicleInput EMPTY = new VehicleInput(false, false, false, false, false, false, false, false, false, false, false, false, -1, false, false, 0.0F, 0.0F);
 
     public VehicleInput {
-        mouseX = Float.isFinite(mouseX) ? net.minecraft.util.Mth.clamp(mouseX, -2000.0F, 2000.0F) : 0.0F;
-        mouseY = Float.isFinite(mouseY) ? net.minecraft.util.Mth.clamp(mouseY, -2000.0F, 2000.0F) : 0.0F;
+        mouseX = Float.isFinite(mouseX) ? ttv.migami.jeg.util.MthCompat.clamp(mouseX, -2000.0F, 2000.0F) : 0.0F;
+        mouseY = Float.isFinite(mouseY) ? ttv.migami.jeg.util.MthCompat.clamp(mouseY, -2000.0F, 2000.0F) : 0.0F;
     }
 
     public int forwardAxis() {

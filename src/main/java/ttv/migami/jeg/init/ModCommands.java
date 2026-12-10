@@ -1,10 +1,6 @@
 package ttv.migami.jeg.init;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.ArrayList;
@@ -12,8 +8,13 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -38,27 +39,28 @@ import ttv.migami.jeg.faction.patrol.PatrolEncounterManager;
 import ttv.migami.jeg.gun.GunDefinitions;
 
 public final class ModCommands {
-    private static final SuggestionProvider<CommandSourceStack> FACTION_SUGGESTIONS = (context, builder) -> {
+    // 26.4 only accepts suggestion providers built by SuggestionProviders.
+    private static final SuggestionProvider<CommandSourceStack> FACTION_SUGGESTIONS = SuggestionProviders.serverOnly((server, context, builder) -> {
         List<String> factionConfigs = GunnerManager.getConfigFactions();
         for (String factionConfig : factionConfigs) {
             String factionName = factionConfig.split("\\|")[0];
             builder.suggest(factionName);
         }
         return builder.buildFuture();
-    };
-    private static final SuggestionProvider<CommandSourceStack> GUNNER_TYPE_SUGGESTIONS = (context, builder) -> {
+    });
+    private static final SuggestionProvider<CommandSourceStack> GUNNER_TYPE_SUGGESTIONS = SuggestionProviders.serverOnly((server, context, builder) -> {
         for (String type : Config.gunnerGrowthTypes()) {
             builder.suggest(type);
         }
         return builder.buildFuture();
-    };
-    private static final SuggestionProvider<CommandSourceStack> GUNNER_GROWTH_SETTING_SUGGESTIONS = (context, builder) -> {
+    });
+    private static final SuggestionProvider<CommandSourceStack> GUNNER_GROWTH_SETTING_SUGGESTIONS = SuggestionProviders.serverOnly((server, context, builder) -> {
         for (String setting : Config.gunnerGrowthSettings()) {
             builder.suggest(setting);
         }
         return builder.buildFuture();
-    };
-    private static final SuggestionProvider<CommandSourceStack> BLOCK_ID_SUGGESTIONS = (context, builder) -> {
+    });
+    private static final SuggestionProvider<CommandSourceStack> BLOCK_ID_SUGGESTIONS = SuggestionProviders.serverOnly((server, context, builder) -> {
         String remaining = builder.getRemainingLowerCase();
         for (var block : BuiltInRegistries.BLOCK) {
             String blockId = BuiltInRegistries.BLOCK.getKey(block).toString();
@@ -67,7 +69,7 @@ public final class ModCommands {
             }
         }
         return builder.buildFuture();
-    };
+    });
 
     private ModCommands() {}
 
@@ -91,54 +93,54 @@ public final class ModCommands {
 
     private static LiteralArgumentBuilder<CommandSourceStack> spawnPatrolCommand() {
         return Commands.literal("spawnPatrol")
-                .then(Commands.argument("faction", StringArgumentType.string())
+                .then(Commands.argument("faction", StringArgument.string())
                         .suggests(FACTION_SUGGESTIONS)
-                        .then(Commands.argument("size", IntegerArgumentType.integer(1, 20))
+                        .then(Commands.argument("size", IntegerArgument.integer(1, 20))
                                 .then(Commands.argument("pos", Vec3Argument.vec3())
                                         .executes(context -> executeSpawnPatrol(
                                                 context.getSource(),
-                                                StringArgumentType.getString(context, "faction"),
-                                                IntegerArgumentType.getInteger(context, "size"),
+                                                StringArgument.getString(context, "faction"),
+                                                IntegerArgument.getInteger(context, "size"),
                                                 Vec3Argument.getVec3(context, "pos"),
                                                 true,
                                                 10))
-                                        .then(Commands.argument("forceGuns", BoolArgumentType.bool())
+                                        .then(Commands.argument("forceGuns", BooleanArgument.bool())
                                                 .executes(context -> executeSpawnPatrol(
                                                         context.getSource(),
-                                                        StringArgumentType.getString(context, "faction"),
-                                                        IntegerArgumentType.getInteger(context, "size"),
+                                                        StringArgument.getString(context, "faction"),
+                                                        IntegerArgument.getInteger(context, "size"),
                                                         Vec3Argument.getVec3(context, "pos"),
-                                                        BoolArgumentType.getBool(context, "forceGuns"),
+                                                        BooleanArgument.getBool(context, "forceGuns"),
                                                         10))
-                                                .then(Commands.argument("spawnRadius", IntegerArgumentType.integer(0, 16))
+                                                .then(Commands.argument("spawnRadius", IntegerArgument.integer(0, 16))
                                                         .executes(context -> executeSpawnPatrol(
                                                                 context.getSource(),
-                                                                StringArgumentType.getString(context, "faction"),
-                                                                IntegerArgumentType.getInteger(context, "size"),
+                                                                StringArgument.getString(context, "faction"),
+                                                                IntegerArgument.getInteger(context, "size"),
                                                                 Vec3Argument.getVec3(context, "pos"),
-                                                                BoolArgumentType.getBool(context, "forceGuns"),
-                                                                IntegerArgumentType.getInteger(context, "spawnRadius"))))))));
+                                                                BooleanArgument.getBool(context, "forceGuns"),
+                                                                IntegerArgument.getInteger(context, "spawnRadius"))))))));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> simulatePatrolCommand() {
         return Commands.literal("simulatePatrol")
-                .then(Commands.argument("faction", StringArgumentType.string())
+                .then(Commands.argument("faction", StringArgument.string())
                         .suggests(FACTION_SUGGESTIONS)
-                        .then(Commands.argument("size", IntegerArgumentType.integer(1, 20))
+                        .then(Commands.argument("size", IntegerArgument.integer(1, 20))
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(context -> executeSimulatePatrol(
                                                 context.getSource(),
-                                                StringArgumentType.getString(context, "faction"),
-                                                IntegerArgumentType.getInteger(context, "size"),
+                                                StringArgument.getString(context, "faction"),
+                                                IntegerArgument.getInteger(context, "size"),
                                                 EntityArgument.getPlayer(context, "player"),
                                                 true))
-                                        .then(Commands.argument("forceGuns", BoolArgumentType.bool())
+                                        .then(Commands.argument("forceGuns", BooleanArgument.bool())
                                                 .executes(context -> executeSimulatePatrol(
                                                         context.getSource(),
-                                                        StringArgumentType.getString(context, "faction"),
-                                                        IntegerArgumentType.getInteger(context, "size"),
+                                                        StringArgument.getString(context, "faction"),
+                                                        IntegerArgument.getInteger(context, "size"),
                                                         EntityArgument.getPlayer(context, "player"),
-                                                        BoolArgumentType.getBool(context, "forceGuns")))))));
+                                                        BooleanArgument.getBool(context, "forceGuns")))))));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> configCommand() {
@@ -172,20 +174,20 @@ public final class ModCommands {
 
     private static LiteralArgumentBuilder<CommandSourceStack> configMobSpawnCommand() {
         return Commands.literal("spawn")
-                .then(Commands.argument("type", StringArgumentType.word())
+                .then(Commands.argument("type", StringArgument.word())
                         .suggests(GUNNER_TYPE_SUGGESTIONS)
-                        .then(Commands.argument("setting", StringArgumentType.word())
+                        .then(Commands.argument("setting", StringArgument.word())
                                 .suggests(GUNNER_GROWTH_SETTING_SUGGESTIONS)
                                 .executes(context -> executeGetGunnerGrowthConfig(
                                         context.getSource(),
-                                        StringArgumentType.getString(context, "type"),
-                                        StringArgumentType.getString(context, "setting")))
-                                .then(Commands.argument("value", DoubleArgumentType.doubleArg(-1.0D, 5000.0D))
+                                        StringArgument.getString(context, "type"),
+                                        StringArgument.getString(context, "setting")))
+                                .then(Commands.argument("value", DoubleArgument.doubleArg(-1.0D, 5000.0D))
                                         .executes(context -> executeSetGunnerGrowthConfig(
                                                 context.getSource(),
-                                                StringArgumentType.getString(context, "type"),
-                                                StringArgumentType.getString(context, "setting"),
-                                                DoubleArgumentType.getDouble(context, "value"))))));
+                                                StringArgument.getString(context, "type"),
+                                                StringArgument.getString(context, "setting"),
+                                                DoubleArgument.getDouble(context, "value"))))));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> configPatrolCommand() {
@@ -237,77 +239,77 @@ public final class ModCommands {
     private static LiteralArgumentBuilder<CommandSourceStack> configDoubleConfigCommand(String name, String key, double min, double max) {
         return Commands.literal(name)
                 .executes(context -> executeGetDoubleConfig(context.getSource(), key, key))
-                .then(Commands.argument("value", DoubleArgumentType.doubleArg(min, max))
+                .then(Commands.argument("value", DoubleArgument.doubleArg(min, max))
                         .executes(context -> executeSetDoubleConfig(
                                 context.getSource(),
                                 key,
-                                DoubleArgumentType.getDouble(context, "value"),
+                                DoubleArgument.getDouble(context, "value"),
                                 key)));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> configPatrolEnabledCommand() {
         return Commands.literal("enabled")
                 .executes(context -> executeGetBooleanConfig(context.getSource(), "patrol.enabled", "patrol.enabled"))
-                .then(Commands.argument("value", BoolArgumentType.bool())
+                .then(Commands.argument("value", BooleanArgument.bool())
                         .executes(context -> executeSetBooleanConfig(
                                 context.getSource(),
                                 "patrol.enabled",
-                                BoolArgumentType.getBool(context, "value"),
+                                BooleanArgument.getBool(context, "value"),
                                 "patrol.enabled")));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> configPatrolIntervalDaysCommand() {
         return Commands.literal("intervalDays")
                 .executes(context -> executeGetIntConfig(context.getSource(), "patrol.intervalDays", "patrol.intervalDays"))
-                .then(Commands.argument("value", IntegerArgumentType.integer(0, 30))
+                .then(Commands.argument("value", IntegerArgument.integer(0, 30))
                         .executes(context -> executeSetIntConfig(
                                 context.getSource(),
                                 "patrol.intervalDays",
-                                IntegerArgumentType.getInteger(context, "value"),
+                                IntegerArgument.getInteger(context, "value"),
                                 "patrol.intervalDays")));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> configPatrolMinimumDaysCommand() {
         return Commands.literal("minimumDays")
                 .executes(context -> executeGetIntConfig(context.getSource(), "patrol.minimumDays", "patrol.minimumDays"))
-                .then(Commands.argument("value", IntegerArgumentType.integer(0, 100))
+                .then(Commands.argument("value", IntegerArgument.integer(0, 100))
                         .executes(context -> executeSetIntConfig(
                                 context.getSource(),
                                 "patrol.minimumDays",
-                                IntegerArgumentType.getInteger(context, "value"),
+                                IntegerArgument.getInteger(context, "value"),
                                 "patrol.minimumDays")));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> configPatrolSpawnChanceCommand() {
         return Commands.literal("spawnChance")
                 .executes(context -> executeGetDoubleConfig(context.getSource(), "patrol.spawnChance", "patrol.spawnChance"))
-                .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0D, 1.0D))
+                .then(Commands.argument("value", DoubleArgument.doubleArg(0.0D, 1.0D))
                         .executes(context -> executeSetDoubleConfig(
                                 context.getSource(),
                                 "patrol.spawnChance",
-                                DoubleArgumentType.getDouble(context, "value"),
+                                DoubleArgument.getDouble(context, "value"),
                                 "patrol.spawnChance")));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> configBulletBlockDestructionCommand() {
         return Commands.literal("blockDamage")
                 .executes(context -> executeGetBooleanConfig(context.getSource(), "combat.bulletBlockDestruction", "combat.bulletBlockDestruction"))
-                .then(Commands.argument("value", BoolArgumentType.bool())
+                .then(Commands.argument("value", BooleanArgument.bool())
                         .executes(context -> executeSetBooleanConfig(
                                 context.getSource(),
                                 "combat.bulletBlockDestruction",
-                                BoolArgumentType.getBool(context, "value"),
+                                BooleanArgument.getBool(context, "value"),
                                 "combat.bulletBlockDestruction")));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> configMagazineFeedCommand() {
         return Commands.literal("magazineFeed")
                 .executes(context -> executeGetBooleanConfig(context.getSource(), "combat.magazineFeed", "combat.magazineFeed"))
-                .then(Commands.argument("value", BoolArgumentType.bool())
+                .then(Commands.argument("value", BooleanArgument.bool())
                         .executes(context -> executeSetBooleanConfig(
                                 context.getSource(),
                                 "combat.magazineFeed",
-                                BoolArgumentType.getBool(context, "value"),
+                                BooleanArgument.getBool(context, "value"),
                                 "combat.magazineFeed")));
     }
 
@@ -325,34 +327,34 @@ public final class ModCommands {
     private static LiteralArgumentBuilder<CommandSourceStack> configBooleanConfigCommand(String name, String key) {
         return Commands.literal(name)
                 .executes(context -> executeGetBooleanConfig(context.getSource(), key, key))
-                .then(Commands.argument("value", BoolArgumentType.bool())
+                .then(Commands.argument("value", BooleanArgument.bool())
                         .executes(context -> executeSetBooleanConfig(
                                 context.getSource(),
                                 key,
-                                BoolArgumentType.getBool(context, "value"),
+                                BooleanArgument.getBool(context, "value"),
                                 key)));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> configIntConfigCommand(String name, String key, int min, int max) {
         return Commands.literal(name)
                 .executes(context -> executeGetIntConfig(context.getSource(), key, key))
-                .then(Commands.argument("value", IntegerArgumentType.integer(min, max))
+                .then(Commands.argument("value", IntegerArgument.integer(min, max))
                         .executes(context -> executeSetIntConfig(
                                 context.getSource(),
                                 key,
-                                IntegerArgumentType.getInteger(context, "value"),
+                                IntegerArgument.getInteger(context, "value"),
                                 key)));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> configBlockIdConfigCommand(String name, String key) {
         return Commands.literal(name)
                 .executes(context -> executeGetStringConfig(context.getSource(), key, key))
-                .then(Commands.argument("value", StringArgumentType.greedyString())
+                .then(Commands.argument("value", StringArgument.greedyString())
                         .suggests(BLOCK_ID_SUGGESTIONS)
                         .executes(context -> executeSetBlockIdConfig(
                                 context.getSource(),
                                 key,
-                                StringArgumentType.getString(context, "value"),
+                                StringArgument.getString(context, "value"),
                                 key)));
     }
 

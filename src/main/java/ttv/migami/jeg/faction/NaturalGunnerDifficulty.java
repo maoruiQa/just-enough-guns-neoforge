@@ -1,7 +1,6 @@
 package ttv.migami.jeg.faction;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -11,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import ttv.migami.jeg.Config;
 import ttv.migami.jeg.faction.raid.RaidDifficulty;
 import ttv.migami.jeg.item.GunItem;
+import ttv.migami.jeg.util.MthCompat;
 
 /** Natural gunners adapt locally; raid snapshots and vehicle crews retain their own rules. */
 public final class NaturalGunnerDifficulty {
@@ -95,22 +95,22 @@ public final class NaturalGunnerDifficulty {
     }
 
     public static double score(double equipment, double timeProgress) {
-        return Math.min(100, Mth.clamp(equipment, 0, 100) + 15 * Mth.clamp(timeProgress, 0, 1));
+        return Math.min(100, MthCompat.clamp(equipment, 0, 100) + 15 * MthCompat.clamp(timeProgress, 0, 1));
     }
 
     public static double eliteChance(double score) {
-        return .4 * Mth.clamp(score, 0, 100) / 100;
+        return .4 * MthCompat.clamp(score, 0, 100) / 100;
     }
 
     public static double accuracyFloor(long day, int startDay, int maxDay) {
-        double progress = Mth.clamp((day - (double) startDay) / Math.max(1, maxDay - startDay), 0, 1);
+        double progress = MthCompat.clamp((day - (double) startDay) / Math.max(1, maxDay - startDay), 0, 1);
         return Math.floor(progress * 4) / 4;
     }
 
     /** Degrees, not hit percentage: cap the real projectile cone as well as scaling weapon spread. */
     public static float spread(float baseline, double score, long day, int startDay, int maxDay, double maxAccuracy) {
-        double strength = Math.max(Mth.clamp(score, 0, 100) / 100, accuracyFloor(day, startDay, maxDay));
-        return (float) Math.max(0, Math.min(baseline * (1 - Mth.clamp(maxAccuracy, 0, .95) * strength), 6 - 4 * strength));
+        double strength = Math.max(MthCompat.clamp(score, 0, 100) / 100, accuracyFloor(day, startDay, maxDay));
+        return (float) Math.max(0, Math.min(baseline * (1 - MthCompat.clamp(maxAccuracy, 0, .95) * strength), 6 - 4 * strength));
     }
 
     public static float spread(Mob mob, float baseline) {

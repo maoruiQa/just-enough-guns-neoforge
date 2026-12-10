@@ -4,13 +4,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import ttv.migami.jeg.util.MthCompat;
 
 public final class Config {
     public static final ModConfigSpec.IntValue EXPLOSION_SCREEN_SHAKE;
@@ -605,7 +605,7 @@ public final class Config {
     }
 
     public static int flashlightDistance() {
-        return Mth.clamp(FLASHLIGHT_DISTANCE.get(), 1, 64);
+        return MthCompat.clamp(FLASHLIGHT_DISTANCE.get(), 1, 64);
     }
 
     public static boolean glowingLaserPointers() {
@@ -669,7 +669,7 @@ public final class Config {
     }
 
     public static int gunnerTerrainBreakMaxTier() {
-        return Mth.clamp(GUNNER_TERRAIN_BREAK_MAX_TIER.get(), 0, 3);
+        return MthCompat.clamp(GUNNER_TERRAIN_BREAK_MAX_TIER.get(), 0, 3);
     }
 
     public static int gunnerAccuracyStartDay() {
@@ -681,15 +681,15 @@ public final class Config {
     }
 
     public static double gunnerAccuracyMaxPercent() {
-        return Mth.clamp(GUNNER_ACCURACY_MAX_PERCENT.get(), 0.0D, 0.95D);
+        return MthCompat.clamp(GUNNER_ACCURACY_MAX_PERCENT.get(), 0.0D, 0.95D);
     }
 
     public static double gunnerShotgunSpreadMultiplier() {
-        return Mth.clamp(GUNNER_SHOTGUN_SPREAD_MULTIPLIER.get(), 0.2D, 1.0D);
+        return MthCompat.clamp(GUNNER_SHOTGUN_SPREAD_MULTIPLIER.get(), 0.2D, 1.0D);
     }
 
     public static double hipFireSpreadMultiplier() {
-        return Mth.clamp(HIP_FIRE_SPREAD_MULTIPLIER.get(), 0.0D, 5.0D);
+        return MthCompat.clamp(HIP_FIRE_SPREAD_MULTIPLIER.get(), 0.0D, 5.0D);
     }
 
     public static int gunnerProgressionMaxDay() {
@@ -698,7 +698,7 @@ public final class Config {
 
     public static float gunnerProgressionScale(Level level) {
         long day = currentGunnerDay(level);
-        return Mth.clamp((float) day / (float) gunnerProgressionMaxDay(), 0.0F, 1.0F);
+        return MthCompat.clamp((float) day / (float) gunnerProgressionMaxDay(), 0.0F, 1.0F);
     }
 
     public static String[] gunnerGrowthTypes() {
@@ -737,7 +737,7 @@ public final class Config {
     }
 
     public static double gunnerWeaponAggression(String gunnerType) {
-        return Mth.clamp(resolveGunnerGrowthValue(gunnerType, "weaponAggression", 0.55D), 0.0D, 1.0D);
+        return MthCompat.clamp(resolveGunnerGrowthValue(gunnerType, "weaponAggression", 0.55D), 0.0D, 1.0D);
     }
 
     public static boolean shouldGunnerUseRocketLauncher(Level level, String gunnerType, RandomSource random) {
@@ -777,7 +777,7 @@ public final class Config {
         double max = resolveGunnerGrowthValue(gunnerType, maxChanceKey, defaultMaxChance);
         double growth = resolveGunnerGrowthValue(gunnerType, growthKey, defaultGrowth);
         double daysSinceStart = Math.max(0L, currentGunnerDay(level) - startDay);
-        double chance = Mth.clamp(Math.min(max, initial + daysSinceStart * Math.max(0.0D, growth)), 0.0D, 1.0D);
+        double chance = MthCompat.clamp(Math.min(max, initial + daysSinceStart * Math.max(0.0D, growth)), 0.0D, 1.0D);
         return chance > 0.0D && random.nextDouble() < chance;
     }
 
@@ -786,7 +786,7 @@ public final class Config {
         double cap = resolveGunnerGrowthValue(gunnerType, maxKey, max);
         double growth = resolveGunnerGrowthValue(gunnerType, growthKey, 0.0D);
         double scaled = initial + currentGunnerDay(level) * Math.max(0.0D, growth);
-        return Mth.clamp((int) Math.floor(Math.min(cap, scaled)), min, max);
+        return MthCompat.clamp((int) Math.floor(Math.min(cap, scaled)), min, max);
     }
 
     private static double resolveGunnerGrowthValue(String gunnerType, String setting, double fallback) {
@@ -1000,7 +1000,7 @@ public final class Config {
     }
 
     public static double dynamicCrosshairDotThreshold() {
-        return Mth.clamp(DYNAMIC_CROSSHAIR_DOT_THRESHOLD.get(), 0.0D, 90.0D);
+        return MthCompat.clamp(DYNAMIC_CROSSHAIR_DOT_THRESHOLD.get(), 0.0D, 90.0D);
     }
 
     public static boolean hideAttachmentConfigButton() {

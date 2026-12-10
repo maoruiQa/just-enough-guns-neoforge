@@ -1,9 +1,6 @@
 package ttv.migami.jeg.init;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import ttv.migami.jeg.Reference;
 import ttv.migami.jeg.client.screen.AttachmentScreen;
 import ttv.migami.jeg.client.screen.MagazineLoaderScreen;
@@ -11,16 +8,17 @@ import ttv.migami.jeg.vehicle.client.screen.VehicleAssemblingScreen;
 import ttv.migami.jeg.vehicle.client.screen.VehicleChargingStationScreen;
 import ttv.migami.jeg.vehicle.client.screen.VehicleScreen;
 
-@EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+/** Menu screens. Since NeoForge 26.4 these go into a client registry, registered by {@link ttv.migami.jeg.client.JustEnoughGunsClient}. */
 public final class ModScreens {
-    private ModScreens() {}
+    public static final DependentDeferredRegister.MenuScreen MENU_SCREENS = DependentDeferredRegister.createMenuScreens(Reference.MOD_ID);
 
-    @SubscribeEvent
-    public static void register(RegisterMenuScreensEvent event) {
-        event.register(ModMenuTypes.ATTACHMENT_MENU.get(), AttachmentScreen::new);
-        event.register(ModMenuTypes.VEHICLE_MENU.get(), VehicleScreen::new);
-        event.register(ModMenuTypes.VEHICLE_ASSEMBLING_MENU.get(), VehicleAssemblingScreen::new);
-        event.register(ModMenuTypes.VEHICLE_CHARGING_STATION_MENU.get(), VehicleChargingStationScreen::new);
-        event.register(ModMenuTypes.MAGAZINE_LOADER_MENU.get(), MagazineLoaderScreen::new);
+    static {
+        MENU_SCREENS.registerScreen(ModMenuTypes.ATTACHMENT_MENU, AttachmentScreen::new);
+        MENU_SCREENS.registerScreen(ModMenuTypes.VEHICLE_MENU, VehicleScreen::new);
+        MENU_SCREENS.registerScreen(ModMenuTypes.VEHICLE_ASSEMBLING_MENU, VehicleAssemblingScreen::new);
+        MENU_SCREENS.registerScreen(ModMenuTypes.VEHICLE_CHARGING_STATION_MENU, VehicleChargingStationScreen::new);
+        MENU_SCREENS.registerScreen(ModMenuTypes.MAGAZINE_LOADER_MENU, MagazineLoaderScreen::new);
     }
+
+    private ModScreens() {}
 }

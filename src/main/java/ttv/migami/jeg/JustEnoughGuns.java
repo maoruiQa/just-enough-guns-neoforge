@@ -45,7 +45,7 @@ public final class JustEnoughGuns {
         container.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
         container.registerConfig(serverConfigType(), Config.SERVER_SPEC, Reference.MOD_ID + "-server.toml");
 
-        LOGGER.info("Initializing Just Enough Guns for Minecraft 26.3");
+        LOGGER.info("Initializing Just Enough Guns for Minecraft 26.4");
 
         // Register mod content first
         ModBlocks.REGISTER.register(modBus);
@@ -58,6 +58,7 @@ public final class JustEnoughGuns {
         ModEffects.REGISTER.register(modBus);
         ModSounds.REGISTER.register(modBus);
         ModParticleTypes.REGISTER.register(modBus);
+        ttv.migami.jeg.init.SpecialEquipmentDispenseBehaviors.TYPES.register(modBus);
         ModStructures.STRUCTURES.register(modBus);
         ModStructures.PIECES.register(modBus);
 
@@ -107,7 +108,6 @@ public final class JustEnoughGuns {
         try {
             // Initialize game values
             GunMobValues.init();
-            event.enqueueWork(ttv.migami.jeg.init.SpecialEquipmentDispenseBehaviors::register);
 
             LOGGER.info("JEG common setup completed successfully");
 

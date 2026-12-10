@@ -28,6 +28,7 @@ import ttv.migami.jeg.faction.Faction;
 import ttv.migami.jeg.faction.FactionSpawnHelper;
 import ttv.migami.jeg.faction.GroupedGunnerRecovery;
 import ttv.migami.jeg.init.ModEffects;
+import ttv.migami.jeg.util.MthCompat;
 
 public final class PatrolEncounterManager {
     private static final Map<ServerLevel, List<PatrolContext>> ACTIVE_PATROLS = new HashMap<>();
@@ -229,7 +230,7 @@ public final class PatrolEncounterManager {
         }
 
         float progress = context.initialCount <= 0 ? 0.0F : (float) alive / (float) context.initialCount;
-        context.bossBar.setProgress(Mth.clamp(progress, 0.0F, 1.0F));
+        context.bossBar.setProgress(MthCompat.clamp(progress, 0.0F, 1.0F));
         context.bossBar.setName(Component.translatable(
                 "message.jeg.faction_patrol.bossbar",
                 Component.translatable("faction.jeg." + context.factionName),

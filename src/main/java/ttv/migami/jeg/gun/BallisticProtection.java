@@ -6,6 +6,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import ttv.migami.jeg.Reference;
 import ttv.migami.jeg.item.BulletproofArmorItem;
+import ttv.migami.jeg.util.MthCompat;
 
 public final class BallisticProtection {
     public static final IntrinsicArmorProfile BOUND_TERROR_PHANTOM = new IntrinsicArmorProfile(4.60F, 0.20F, 0.72F);
@@ -179,10 +180,10 @@ public final class BallisticProtection {
         boolean overmatched = effectiveArmorPiercing >= rating;
         float damageMultiplier;
         if (overmatched) {
-            damageMultiplier = Mth.clamp(apRatio, 1.00F, 1.50F) * overmatchMultiplier;
+            damageMultiplier = MthCompat.clamp(apRatio, 1.00F, 1.50F) * overmatchMultiplier;
             damageMultiplier = Math.min(damageMultiplier, 0.95F);
         } else {
-            damageMultiplier = Mth.clamp(apRatio, 0.05F, 0.95F) * undermatchMultiplier;
+            damageMultiplier = MthCompat.clamp(apRatio, 0.05F, 0.95F) * undermatchMultiplier;
         }
 
         return new BallisticResult(rawDamage * damageMultiplier, 0, true, overmatched);
@@ -202,7 +203,7 @@ public final class BallisticProtection {
             durabilityMultiplier = 1.00F + Math.min(pressure - 1.00F, 1.00F) * 1.25F;
         }
 
-        int durabilityDamage = Mth.clamp(
+        int durabilityDamage = MthCompat.clamp(
                 Mth.ceil(rawDamage * durabilityMultiplier * profile.slotDurabilityScale() * profile.tierDurabilityScale()),
                 1,
                 40

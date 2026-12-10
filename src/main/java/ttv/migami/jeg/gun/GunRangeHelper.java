@@ -1,8 +1,8 @@
 package ttv.migami.jeg.gun;
 
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import ttv.migami.jeg.Reference;
+import ttv.migami.jeg.util.MthCompat;
 
 public final class GunRangeHelper {
     private static final double MIN_PROJECTILE_SPEED = 0.001D;
@@ -38,14 +38,14 @@ public final class GunRangeHelper {
         if (customRange > 0.0D) {
             double projectileSpeed = Math.max(MIN_PROJECTILE_SPEED, stats.projectileSpeed());
             int computed = (int) Math.ceil((customRange * RANGE_MULTIPLIER) / projectileSpeed);
-            return Mth.clamp(computed, MINIMUM_LIFE_TICKS, scaledLifeCap);
+            return MthCompat.clamp(computed, MINIMUM_LIFE_TICKS, scaledLifeCap);
         }
 
         GunCategory category = GunCategory.fromStats(stats);
         double projectileSpeed = Math.max(MIN_PROJECTILE_SPEED, stats.projectileSpeed());
         double targetRange = category.maxRange() * RANGE_MULTIPLIER;
         int computed = (int) Math.ceil(targetRange / projectileSpeed);
-        return Mth.clamp(computed, MINIMUM_LIFE_TICKS, scaledLifeCap);
+        return MthCompat.clamp(computed, MINIMUM_LIFE_TICKS, scaledLifeCap);
     }
 
     public static double computeEffectiveRange(GunStats stats) {

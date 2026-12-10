@@ -6,6 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.phys.EntityHitResult;
 import ttv.migami.jeg.Config;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
 
 public final class GunHeadshotHelper {
@@ -52,8 +53,8 @@ public final class GunHeadshotHelper {
 
         float effectiveArmorPiercing = BallisticProtection.effectiveArmorPiercing(stats, false);
         double effectiveRange = GunRangeHelper.computeEffectiveRange(stats);
-        float apScore = Mth.clamp((effectiveArmorPiercing - 2.0F) / 4.0F, 0.0F, 1.0F);
-        float rangeScore = (float) Mth.clamp((effectiveRange - 48.0D) / 72.0D, 0.0D, 1.0D);
+        float apScore = MthCompat.clamp((effectiveArmorPiercing - 2.0F) / 4.0F, 0.0F, 1.0F);
+        float rangeScore = (float) MthCompat.clamp((effectiveRange - 48.0D) / 72.0D, 0.0D, 1.0D);
         float score = 0.70F * apScore + 0.30F * rangeScore;
 
         float min;

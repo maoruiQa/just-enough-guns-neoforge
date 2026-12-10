@@ -6,7 +6,7 @@ import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.data.subdata.VehicleType;
 import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
 
@@ -79,7 +79,7 @@ public final class VehicleEngineSoundInstance extends AbstractTickableSoundInsta
 
         double distance = this.vehicle.position().distanceTo(player.position());
         float maxRange = this.maxHearDistance();
-        float proximity = 1.0F - Mth.clamp((float) (distance / maxRange), 0.0F, 1.0F);
+        float proximity = 1.0F - MthCompat.clamp((float) (distance / maxRange), 0.0F, 1.0F);
         // Smoothstep
         float curve = proximity * proximity * (3.0F - 2.0F * proximity);
         // Softer mid-range roll-off (still continuous, no hard cliff)
@@ -89,10 +89,10 @@ public final class VehicleEngineSoundInstance extends AbstractTickableSoundInsta
         float fadeFactor = this.fade / (float) FADE_TICKS;
         // Rider: slightly louder when sitting in this vehicle
         float riderBoost = player.getVehicle() == this.vehicle ? 1.15F : 1.0F;
-        this.volume = Mth.clamp(SOURCE_LOUDNESS * config * curve * fadeFactor * riderBoost, 0.0F, 4.5F);
+        this.volume = MthCompat.clamp(SOURCE_LOUDNESS * config * curve * fadeFactor * riderBoost, 0.0F, 4.5F);
 
         double speed = this.vehicle.getDeltaMovement().length();
-        this.pitch = Mth.clamp(0.94F + (float) speed * 0.14F, 0.9F, 1.15F);
+        this.pitch = MthCompat.clamp(0.94F + (float) speed * 0.14F, 0.9F, 1.15F);
     }
 
     /** Public hear range for start-gate checks (must match instance falloff). */

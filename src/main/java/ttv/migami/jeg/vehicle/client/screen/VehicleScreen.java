@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -38,23 +38,23 @@ public final class VehicleScreen extends AbstractContainerScreen<VehicleMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font,this.title,this.titleLabelX,this.titleLabelY,0xFF404040,false);
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         int x = this.leftPos;
         int y = this.topPos;
         Identifier texture = this.vehicleInventoryTexture();
         if (texture != null) {
             int textureSize = this.menu.vehicleColumns() > 13 ? 328 : 256;
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + TEXTURE_X_OFFSET, y, 0, 0, this.imageWidth, this.imageHeight, textureSize, textureSize);
+            guiGraphics.blit(GuiPipeline.TEXTURED, texture, x + TEXTURE_X_OFFSET, y, 0, 0, this.imageWidth, this.imageHeight, textureSize, textureSize);
         } else {
             guiGraphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xDD20252B);
         }
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, PLAYER_INVENTORY, x + TEXTURE_X_OFFSET + this.menu.playerInventoryXOffset(), y + this.menu.playerInventoryY() - 8, 0, 0, 175, 90, 256, 256);
-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.blit(GuiPipeline.TEXTURED, PLAYER_INVENTORY, x + TEXTURE_X_OFFSET + this.menu.playerInventoryXOffset(), y + this.menu.playerInventoryY() - 8, 0, 0, 175, 90, 256, 256);
+        super.extractContents(guiGraphics);
     }
 
     @Override

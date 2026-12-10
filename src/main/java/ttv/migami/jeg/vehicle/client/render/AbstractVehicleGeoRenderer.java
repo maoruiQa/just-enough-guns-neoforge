@@ -16,6 +16,7 @@ import net.minecraft.world.phys.AABB;
 import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.client.VehicleClientState;
 import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
 
@@ -146,7 +147,7 @@ abstract class AbstractVehicleGeoRenderer<T extends VehicleEntity> extends GeoEn
 
     private static void updateTurret(VehicleEntity vehicle, float partialTick, com.geckolib.renderer.base.BoneSnapshots snapshots, float minPitch, float maxPitch) {
         snapshots.ifPresent("turret", snapshot -> snapshot.setRotY(vehicle.turretYaw(partialTick) * Mth.DEG_TO_RAD));
-        snapshots.ifPresent("barrel", snapshot -> snapshot.setRotX((vehicle.usesSwControls() ? vehicle.swBarrelModelPitch(partialTick) : Mth.clamp(-vehicle.turretPitch(partialTick), minPitch, maxPitch)) * Mth.DEG_TO_RAD));
+        snapshots.ifPresent("barrel", snapshot -> snapshot.setRotX((vehicle.usesSwControls() ? vehicle.swBarrelModelPitch(partialTick) : MthCompat.clamp(-vehicle.turretPitch(partialTick), minPitch, maxPitch)) * Mth.DEG_TO_RAD));
     }
 
     private static void updateHelicopterRotors(VehicleEntity vehicle, float partialTick, com.geckolib.renderer.base.BoneSnapshots snapshots) {

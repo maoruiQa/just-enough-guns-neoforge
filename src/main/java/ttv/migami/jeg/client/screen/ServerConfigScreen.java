@@ -18,10 +18,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import ttv.migami.jeg.Config;
 import ttv.migami.jeg.client.ServerConfigClient;
 import ttv.migami.jeg.config.ServerConfigOptions;
+import ttv.migami.jeg.util.MthCompat;
 
 public final class ServerConfigScreen extends Screen {
     private static final int GOLD = 0xFFE0B15A;
@@ -160,7 +160,7 @@ public final class ServerConfigScreen extends Screen {
     private void addOptionControls(int rowsTop) {
         List<ServerConfigOptions.Option> options = this.currentOptions();
         int maxOffset = Math.max(0, options.size() - this.visibleRowCount);
-        int offset = Mth.clamp(this.scrollOffsets.get(this.category), 0, maxOffset);
+        int offset = MthCompat.clamp(this.scrollOffsets.get(this.category), 0, maxOffset);
         this.scrollOffsets.put(this.category, offset);
         int end = Math.min(options.size(), offset + this.visibleRowCount);
         for (int index = offset; index < end; index++) {
@@ -256,7 +256,7 @@ public final class ServerConfigScreen extends Screen {
         List<ServerConfigOptions.Option> options = this.currentOptions();
         int maxOffset = Math.max(0, options.size() - this.visibleRowCount);
         int current = this.scrollOffsets.get(this.category);
-        int next = Mth.clamp(current + amount, 0, maxOffset);
+        int next = MthCompat.clamp(current + amount, 0, maxOffset);
         if (next != current) {
             this.scrollOffsets.put(this.category, next);
             this.rebuildWidgets();
@@ -383,15 +383,17 @@ public final class ServerConfigScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         guiGraphics.fill(this.panelLeft, 10, this.panelRight, this.height - 34, PANEL);
         guiGraphics.fill(this.workspaceLeft - 6, this.contentTop - 6, this.workspaceRight + 6, this.contentBottom + 2, PANEL_DARK);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        super.extractRenderState(guiGraphics);
         guiGraphics.centeredText(this.font, this.title, this.width / 2, 20, GOLD);
 
         for (VisibleRow row : this.visibleRows) {

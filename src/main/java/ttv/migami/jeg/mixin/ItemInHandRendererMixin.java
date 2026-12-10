@@ -104,13 +104,14 @@ public final class ItemInHandRendererMixin {
         );
     }
 
-    @Inject(method = "renderPlayerArm", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "submitPlayerArm", at = @At("HEAD"), cancellable = true)
     private void jeg$suppressHeavyGunLeftArm(
             PoseStack poseStack,
             SubmitNodeCollector submitNodeCollector,
             int lightCoords,
             float inverseArmHeight,
             float attackValue,
+            InteractionHand hand,
             HumanoidArm arm,
             PlayerRenderState playerState,
             CallbackInfo ci

@@ -4,14 +4,14 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import ttv.migami.jeg.Reference;
 import ttv.migami.jeg.client.handler.AimingHandler;
 import ttv.migami.jeg.gun.GunScopeSupport;
 import ttv.migami.jeg.item.GunItem;
+import ttv.migami.jeg.util.MthCompat;
 
 public final class ScopeOverlayRenderer {
     private static final Identifier SCOPE_OVERLAY = Reference.id("textures/scope_long_overlay.png");
@@ -38,8 +38,8 @@ public final class ScopeOverlayRenderer {
             return;
         }
 
-        int alpha = Mth.clamp(Math.round((ads - 0.5F) * 2.0F * 255.0F), 0, 255);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SCOPE_OVERLAY, 0, 0, 0.0F, 0.0F,
+        int alpha = MthCompat.clamp(Math.round((ads - 0.5F) * 2.0F * 255.0F), 0, 255);
+        guiGraphics.blit(GuiPipeline.TEXTURED, SCOPE_OVERLAY, 0, 0, 0.0F, 0.0F,
                 guiGraphics.guiWidth(), guiGraphics.guiHeight(), TEXTURE_SIZE, TEXTURE_SIZE, TEXTURE_SIZE, TEXTURE_SIZE,
                 (alpha << 24) | 0x00FFFFFF);
     }

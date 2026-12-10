@@ -299,7 +299,7 @@ public final class ModItems {
             "monitor", () -> new MonitorItem(baseProperties(Reference.id("monitor")).stacksTo(1))
     );
     public static final DeferredHolder<Item, SpecialExplosiveItem> C4_BOMB = REGISTER.register(
-            "c4_bomb", () -> new SpecialExplosiveItem(SpecialExplosiveItem.Kind.C4, baseProperties(Reference.id("c4_bomb")).stacksTo(16))
+            "c4_bomb", () -> new SpecialExplosiveItem(SpecialExplosiveItem.Kind.C4, baseProperties(Reference.id("c4_bomb")).stacksTo(16).dispensed(SpecialEquipmentDispenseBehaviors.C4_BOMB))
     );
     public static final DeferredHolder<Item, DetonatorItem> DETONATOR = REGISTER.register(
             "detonator", () -> new DetonatorItem(baseProperties(Reference.id("detonator")).stacksTo(1))
@@ -312,10 +312,10 @@ public final class ModItems {
             () -> new C4VestItem(baseProperties(Reference.id("c4_vest")))
     );
     public static final DeferredHolder<Item, SpecialExplosiveItem> CLAYMORE_MINE = REGISTER.register(
-            "claymore_mine", () -> new SpecialExplosiveItem(SpecialExplosiveItem.Kind.CLAYMORE, baseProperties(Reference.id("claymore_mine")).stacksTo(16))
+            "claymore_mine", () -> new SpecialExplosiveItem(SpecialExplosiveItem.Kind.CLAYMORE, baseProperties(Reference.id("claymore_mine")).stacksTo(16).dispensed(SpecialEquipmentDispenseBehaviors.CLAYMORE_MINE))
     );
     public static final DeferredHolder<Item, SpecialExplosiveItem> TM_62 = REGISTER.register(
-            "tm_62", () -> new SpecialExplosiveItem(SpecialExplosiveItem.Kind.TM_62, baseProperties(Reference.id("tm_62")).stacksTo(16))
+            "tm_62", () -> new SpecialExplosiveItem(SpecialExplosiveItem.Kind.TM_62, baseProperties(Reference.id("tm_62")).stacksTo(16).dispensed(SpecialEquipmentDispenseBehaviors.TM_62))
     );
     public static final Map<DyeColor, DeferredHolder<Item, ArmoredJoyHarnessItem>> ARMORED_JOY_HARNESSES = new LinkedHashMap<>();
     public static final Map<DyeColor, DeferredHolder<Item, ArmoredJoyHarnessItem>> ARMORED_JOY_HARNESSES_DIAMOND = new LinkedHashMap<>();

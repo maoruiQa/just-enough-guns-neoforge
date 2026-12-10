@@ -3,7 +3,6 @@ package ttv.migami.jeg.item;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.happyghast.HappyGhast;
@@ -13,6 +12,7 @@ import ttv.migami.jeg.entity.BulletEntity;
 import ttv.migami.jeg.gun.BallisticProtection;
 import ttv.migami.jeg.init.ModDataComponents;
 import ttv.migami.jeg.init.ModSounds;
+import ttv.migami.jeg.util.MthCompat;
 
 public final class HappyGhastArmorHelper {
     private static final float AUTO_REPAIR_PER_TICK = 0.02F;
@@ -35,7 +35,7 @@ public final class HappyGhastArmorHelper {
         if (max <= 0.0F) {
             return;
         }
-        float clamped = Mth.clamp(value, 0.0F, max);
+        float clamped = MthCompat.clamp(value, 0.0F, max);
         stack.set(ModDataComponents.ARMORED_HARNESS_PLATING.get(), clamped);
     }
 

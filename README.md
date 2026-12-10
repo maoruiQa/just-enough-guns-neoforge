@@ -1,13 +1,15 @@
 
-# Just Enough Guns New - NeoForge 26.3
+# Just Enough Guns New - NeoForge 26.4
 
-A modern NeoForge 26.3 unofficial port of the Forge 1.20.1 mod Just Enough Guns, bringing vanilla-styled firearms, hostile gunners, faction raids, vehicles, and late-game aerial threats to newer Minecraft versions.
+A modern NeoForge 26.4 unofficial port of the Forge 1.20.1 mod Just Enough Guns, bringing vanilla-styled firearms, hostile gunners, faction raids, vehicles, and late-game aerial threats to newer Minecraft versions.
 
 ## Overview
 
-This module is the Java 25 NeoForge 26.3 port of Just Enough Guns New **1.8.2-hotfix1020**, carried forward from the NeoForge 26.2 line. It carries magazine-fed weapons, Walkürenritt vehicles, and the 1.8.0 special-equipment pack (FPV drones, C4 / claymore / C4 vest, Javelin & Igla, smoke denial, vehicle lock UI), plus kill-credit fixes and the vehicle / missile / rocket combat balance pass.
+This module is the Java 25 NeoForge 26.4 port of Just Enough Guns New **1.8.5**, carried forward from the NeoForge 26.3 line. It carries magazine-fed weapons, Walkürenritt vehicles, and the 1.8.0 special-equipment pack (FPV drones, C4 / claymore / C4 vest, Javelin & Igla, smoke denial, vehicle lock UI), plus kill-credit fixes and the vehicle / missile / rocket combat balance pass.
 
 ## Latest Release Notes
+
+Version `1.8.5` is the first NeoForge 26.4 build. The "Server ammunition rules" pop-up now always closes with "Got it" and no longer reopens over other mods' screens, and the new client option `ammunitionRulesPopup` in `config/jeg-client.toml` turns it off (the rules are then posted in chat). Explosion knockback limiting no longer conflicts with mods that change the same knockback call.
 
 Version `1.8.2-hotfix1020` fixes startup on NeoForge 26.3.0.95 / FML 12.0.12 after the server config type was renamed, while retaining support for earlier 26.3 loaders and the existing `jeg-server.toml` configuration.
 
@@ -21,7 +23,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the complete changes.
 
 | Loader | Minecraft | Java | Mod Version | Required Dependencies |
 | --- | --- | --- | --- | --- |
-| NeoForge | 26.3 | Java 25 | 1.8.2-hotfix1020 | NeoForge 26.3.x, GeckoLib 5.5.7 |
+| NeoForge | 26.4 | Java 25 | 1.8.5 | NeoForge 26.4.x, GeckoLib 5.6-alpha-1 |
 
 ## Controls
 
@@ -75,7 +77,7 @@ The result is then scaled by the armor slot and armor tier durability multiplier
 Credits And License
 ==========
 
-This module is a NeoForge 26.3.x unofficial port of the original Just Enough Guns project by MigaMi: https://www.curseforge.com/minecraft/mc-mods/just-enough-guns
+This module is a NeoForge 26.4.x unofficial port of the original Just Enough Guns project by MigaMi: https://www.curseforge.com/minecraft/mc-mods/just-enough-guns
 
 - Original Just Enough Guns **code** is by MigaMi and is licensed under GPL-3.0.
 - Original Just Enough Guns **assets** (models, textures, sounds, animations, icons, and other art) are by MigaMi and are **All Rights Reserved (ARR)**. This project redistributes and uses those assets with **explicit authorization from the original author (MigaMi)**.

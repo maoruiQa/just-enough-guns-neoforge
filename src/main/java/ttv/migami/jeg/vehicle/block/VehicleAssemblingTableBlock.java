@@ -132,7 +132,7 @@ public final class VehicleAssemblingTableBlock extends BaseEntityBlock {
             return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
         }
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof VehicleAssemblingTableBlockEntity table) {
-            serverPlayer.openMenu(table, buffer -> buffer.writeBlockPos(pos));
+            serverPlayer.openMenu(table);
         }
         return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
     }

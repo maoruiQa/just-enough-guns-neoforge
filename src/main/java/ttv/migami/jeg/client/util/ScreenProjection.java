@@ -3,7 +3,6 @@ package ttv.migami.jeg.client.util;
 import javax.annotation.Nullable;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -13,6 +12,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import ttv.migami.jeg.Reference;
+import ttv.migami.jeg.util.MthCompat;
 
 /**
  * Lightweight world-to-screen projection (Superb Warfare VectorUtil style).
@@ -128,7 +128,7 @@ public final class ScreenProjection {
         Vec3 to = worldPos.subtract(camera.position()).normalize();
         Vec3 look = new Vec3(camera.forwardVector());
         // Match NeoForge-1.21.1 / SW-style FOV cone (not just hemisphere).
-        double dot = Mth.clamp(to.dot(look), -1.0D, 1.0D);
+        double dot = MthCompat.clamp(to.dot(look), -1.0D, 1.0D);
         double angle = Math.toDegrees(Math.acos(dot));
         return angle < fov + 12.0D;
     }

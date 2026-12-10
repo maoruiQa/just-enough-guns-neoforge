@@ -33,6 +33,7 @@ import ttv.migami.jeg.entity.BulletEntity;
 import ttv.migami.jeg.gun.BallisticProtection;
 import ttv.migami.jeg.init.ModEntities;
 import ttv.migami.jeg.entity.GrenadeEntity;
+import ttv.migami.jeg.util.MthCompat;
 
 /**
  * Structure-bound Terror Phantom guardian variant with improved AI.
@@ -455,7 +456,7 @@ public class TerrorPhantomGuardian extends TerrorPhantom {
 
         double minY = this.getTarget() != null ? this.anchorPos.getY() - SKYSHIP_VERTICAL_RANGE * 0.5D : this.anchorPos.getY() + MIN_FLIGHT_HEIGHT_ABOVE_DECK;
         double maxY = this.getTarget() != null ? this.anchorPos.getY() + SKYSHIP_VERTICAL_RANGE : this.anchorPos.getY() + MAX_FLIGHT_HEIGHT_ABOVE_DECK + IDLE_ALTITUDE_BONUS;
-        double clampedY = Mth.clamp(targetPos.y, minY, maxY);
+        double clampedY = MthCompat.clamp(targetPos.y, minY, maxY);
 
         // Strictly enforce horizontal tether - prevent ANY movement outside radius
         Vec3 anchorVec = Vec3.atCenterOf(this.anchorPos);
@@ -555,8 +556,8 @@ public class TerrorPhantomGuardian extends TerrorPhantom {
         MutableBlockPos cursor = new MutableBlockPos();
 
         for (int[] offset : DECK_SAMPLE_OFFSETS) {
-            int sampleX = this.desiredAnchor.getX() + Mth.clamp(offset[0], -this.tetherRadius, this.tetherRadius);
-            int sampleZ = this.desiredAnchor.getZ() + Mth.clamp(offset[1], -this.tetherRadius, this.tetherRadius);
+            int sampleX = this.desiredAnchor.getX() + MthCompat.clamp(offset[0], -this.tetherRadius, this.tetherRadius);
+            int sampleZ = this.desiredAnchor.getZ() + MthCompat.clamp(offset[1], -this.tetherRadius, this.tetherRadius);
             cursor.set(sampleX, scanTop, sampleZ);
             if (!level.isLoaded(cursor)) {
                 continue;
@@ -666,7 +667,7 @@ public class TerrorPhantomGuardian extends TerrorPhantom {
                 return max;
             }
             double sampled = min + (max - min) * random.nextDouble();
-            return Mth.clamp(sampled, 24.0D, max);
+            return MthCompat.clamp(sampled, 24.0D, max);
         }
     }
 

@@ -4,7 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import ttv.migami.jeg.Reference;
@@ -58,7 +58,7 @@ public final class MedalManager {
         Minecraft minecraft = Minecraft.getInstance();
         int x = (minecraft.getWindow().getGuiScaledWidth() - MEDAL_SIZE) / 2;
         int y = 20;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, current.texture(), x, y, 0.0F, 0.0F, MEDAL_SIZE, MEDAL_SIZE, MEDAL_SIZE, MEDAL_SIZE);
+        guiGraphics.blit(GuiPipeline.TEXTURED, current.texture(), x, y, 0.0F, 0.0F, MEDAL_SIZE, MEDAL_SIZE, MEDAL_SIZE, MEDAL_SIZE);
 
         int textX = x + (MEDAL_SIZE - minecraft.font.width(current.text())) / 2;
         guiGraphics.text(minecraft.font, current.text(), textX, y + MEDAL_SIZE + 4, 0xFFFFFFFF, true);

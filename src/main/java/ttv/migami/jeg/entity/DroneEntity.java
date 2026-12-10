@@ -37,6 +37,7 @@ import ttv.migami.jeg.init.ModEntities;
 import ttv.migami.jeg.init.ModItems;
 import ttv.migami.jeg.item.SpecialExplosiveItem;
 import ttv.migami.jeg.network.NetworkHandler;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.util.SpecialExplosion;
 
 public final class DroneEntity extends Entity implements GeoEntity {
@@ -252,37 +253,6 @@ public final class DroneEntity extends Entity implements GeoEntity {
         this.setYRot(yRot);
         this.setXRot(xRot);
         this.networkLerpSteps--;
-    }
-
-    /**
-     * Root hitch fix (26.x API): while FPV is predicting, ignore vanilla track snaps.
-     * Otherwise soft-store the server pose for multi-step pull-in (SW-style).
-     */
-    @Override
-    protected void lerpPositionAndRotationStep(int steps, double x, double y, double z, double yRot, double xRot) {
-        if (!this.level().isClientSide()) {
-            super.lerpPositionAndRotationStep(steps, x, y, z, yRot, xRot);
-            return;
-        }
-        if (this.isLocallyPredictedControl()) {
-            double dx = x - this.getX();
-            double dy = y - this.getY();
-            double dz = z - this.getZ();
-            if (dx * dx + dy * dy + dz * dz > LOCAL_CONTROL_SNAP_DISTANCE_SQR) {
-                this.setPos(x, y, z);
-                this.setYRot((float) yRot);
-                this.setXRot((float) xRot);
-                this.setOldPosAndRot();
-                this.networkLerpSteps = 0;
-            }
-            return;
-        }
-        this.networkLerpX = x;
-        this.networkLerpY = y;
-        this.networkLerpZ = z;
-        this.networkLerpYRot = (float) yRot;
-        this.networkLerpXRot = (float) xRot;
-        this.networkLerpSteps = NETWORK_LERP_STEPS;
     }
 
     @Override
@@ -588,7 +558,7 @@ public final class DroneEntity extends Entity implements GeoEntity {
         // decay bank/pitch rates; integrate residual into body pitch (SW setBodyXRot)
         this.deltaRot *= 0.7F;
         this.deltaXRot *= 0.7F;
-        this.bodyPitch = Mth.clamp(this.bodyPitch - this.deltaXRot, -30.0F, 30.0F);
+        this.bodyPitch = MthCompat.clamp(this.bodyPitch - this.deltaXRot, -30.0F, 30.0F);
 
         // Rotor lift only while climbing/descending - hover has no free lift (prevents drift)
         if (verticalControl) {
@@ -613,8 +583,8 @@ public final class DroneEntity extends Entity implements GeoEntity {
         }
 
         // mouse look only (SW: 0.5 * mouse speed, pitch clamp -10..90) — does not affect flight
-        this.setYRot(this.getYRot() + 0.5F * Mth.clamp(mouseYaw, -40.0F, 40.0F));
-        this.setXRot(Mth.clamp(this.getXRot() + 0.5F * Mth.clamp(mousePitch, -40.0F, 40.0F), -10.0F, 90.0F));
+        this.setYRot(this.getYRot() + 0.5F * MthCompat.clamp(mouseYaw, -40.0F, 40.0F));
+        this.setXRot(MthCompat.clamp(this.getXRot() + 0.5F * MthCompat.clamp(mousePitch, -40.0F, 40.0F), -10.0F, 90.0F));
     }
 
     /** SW body pitch used for model tilt (W/S), not FPV camera pitch. */

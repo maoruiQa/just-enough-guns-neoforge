@@ -6,9 +6,9 @@ import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import ttv.migami.jeg.entity.DroneEntity;
+import ttv.migami.jeg.util.MthCompat;
 
 /**
  * Continuous looping drone engine.
@@ -103,7 +103,7 @@ public final class DroneEngineSoundInstance extends AbstractTickableSoundInstanc
 
         float fadeFactor = this.fade / (float) FADE_TICKS;
         double speed = entity != null ? entity.getDeltaMovement().length() : 0.0D;
-        this.pitch = Mth.clamp(0.95F + (float) speed * 0.12F, 0.9F, 1.15F);
+        this.pitch = MthCompat.clamp(0.95F + (float) speed * 0.12F, 0.9F, 1.15F);
 
         if (this.fpvMode) {
             // Steady hum while piloting - including pure hover (no WASD)
@@ -114,9 +114,9 @@ public final class DroneEngineSoundInstance extends AbstractTickableSoundInstanc
         } else if (entity != null) {
             this.updatePositionFromEntity();
             double distance = entity.position().distanceTo(player.position());
-            float proximity = 1.0F - Mth.clamp((float) (distance / WORLD_HEAR_RANGE), 0.0F, 1.0F);
+            float proximity = 1.0F - MthCompat.clamp((float) (distance / WORLD_HEAR_RANGE), 0.0F, 1.0F);
             float curve = proximity * proximity * (3.0F - 2.0F * proximity);
-            this.volume = Mth.clamp(WORLD_SOURCE_VOLUME * curve * fadeFactor, 0.0F, 2.5F);
+            this.volume = MthCompat.clamp(WORLD_SOURCE_VOLUME * curve * fadeFactor, 0.0F, 2.5F);
             if (this.volume < 0.01F && this.fade <= 0) {
                 this.stop();
             }

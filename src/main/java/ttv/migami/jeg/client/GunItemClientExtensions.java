@@ -28,6 +28,7 @@ import ttv.migami.jeg.item.GunItem;
 import ttv.migami.jeg.item.attachment.AttachmentModifiers;
 import ttv.migami.jeg.item.attachment.AttachmentType;
 import ttv.migami.jeg.item.attachment.GunAttachments;
+import ttv.migami.jeg.util.MthCompat;
 
 public final class GunItemClientExtensions implements IClientItemExtensions {
     private static final boolean NEOFORGE_APPLIES_GENERIC_HAND_TRANSFORM =
@@ -107,12 +108,12 @@ public final class GunItemClientExtensions implements IClientItemExtensions {
     @Override
     public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
         // Match NeoForge 1.21.10: third-person two-handed hold pose for guns.
-        // First-person pose is handled by applyForgeHandTransform + GeckoLib arms layer for AnimatedGunItem.
+        // First-person pose is handled by applyCustomHandTransform + GeckoLib arms layer for AnimatedGunItem.
         return HumanoidModel.ArmPose.CROSSBOW_HOLD;
     }
 
     @Override
-    public boolean applyForgeHandTransform(
+    public boolean applyCustomHandTransform(
             PoseStack poseStack,
             PlayerRenderState playerRenderState,
             HumanoidArm arm,
@@ -167,7 +168,7 @@ public final class GunItemClientExtensions implements IClientItemExtensions {
         poseStack.scale(firstPersonScale, firstPersonScale, firstPersonScale);
 
         // Keep vanilla-like equip/swing movement to reduce "hard snap" while switching items.
-        float equip = Mth.clamp(equipProcess, 0.0F, 1.0F);
+        float equip = MthCompat.clamp(equipProcess, 0.0F, 1.0F);
         poseStack.translate(0.0F, -0.6F * equip, 0.0F);
         if (!isBow) {
             float swingRoot = Mth.sqrt(swingProcess);
@@ -217,7 +218,7 @@ public final class GunItemClientExtensions implements IClientItemExtensions {
             poseStack.rotateDegrees(Axis.ZP, swayZ * adsDamping);
         }
 
-        float fallDelta = (float) Mth.clamp(player.yo - player.getY(), -1.0D, 1.0D);
+        float fallDelta = (float) MthCompat.clamp(player.yo - player.getY(), -1.0D, 1.0D);
         fallDelta *= (1.0F - ads * 0.5F) * (1.0F - Mth.abs(player.getXRot()) / 90.0F);
         poseStack.rotateDegrees(Axis.XP, fallDelta * 12.0F);
     }
@@ -270,7 +271,7 @@ public final class GunItemClientExtensions implements IClientItemExtensions {
     }
 
     private static double easeOutQuad(double value) {
-        double inverse = 1.0D - Mth.clamp(value, 0.0D, 1.0D);
+        double inverse = 1.0D - MthCompat.clamp(value, 0.0D, 1.0D);
         return 1.0D - inverse * inverse;
     }
 

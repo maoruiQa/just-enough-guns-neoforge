@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,7 +41,7 @@ public final class DynamicLightBlock extends BaseEntityBlock implements SimpleWa
                 .randomTicks()
                 .liquid()
                 .mapColor(MapColor.NONE)
-                .sound(SoundType.GLASS)
+                .sound(BlockSoundSets.GLASS)
                 .strength(1.0F, 10.0F)
                 .lightLevel(state -> 8)
                 .noCollision()
@@ -64,7 +64,7 @@ public final class DynamicLightBlock extends BaseEntityBlock implements SimpleWa
 
     @Override
     public @NotNull FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {

@@ -4,7 +4,7 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -139,7 +139,10 @@ public final class VehicleAssemblingScreen extends AbstractContainerScreen<Vehic
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         int x = this.leftPos;
         int y = this.topPos;
         guiGraphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xDD20252B);
@@ -150,7 +153,7 @@ public final class VehicleAssemblingScreen extends AbstractContainerScreen<Vehic
         if (previewRecipe != null) {
             this.renderVehiclePreview(guiGraphics, previewRecipe, partialTick);
         }
-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractContents(guiGraphics);
         int start = this.page * RECIPES_PER_PAGE;
         int end = Math.min(this.recipes.size(), start + RECIPES_PER_PAGE);
         for (int index = start; index < end; index++) {
@@ -167,7 +170,7 @@ public final class VehicleAssemblingScreen extends AbstractContainerScreen<Vehic
         if (icon == null) {
             return;
         }
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, icon, this.leftPos + PREVIEW_X, this.topPos + PREVIEW_Y - 18, 0, 0, 64, 16, 256, 64, 256, 64);
+        guiGraphics.blit(GuiPipeline.TEXTURED, icon, this.leftPos + PREVIEW_X, this.topPos + PREVIEW_Y - 18, 0, 0, 64, 16, 256, 64, 256, 64);
     }
 
     private void renderVehiclePreview(GuiGraphicsExtractor guiGraphics, VehicleAssemblyRecipe recipe, float partialTick) {

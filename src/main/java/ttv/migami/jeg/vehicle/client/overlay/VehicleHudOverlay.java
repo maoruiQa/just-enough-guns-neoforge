@@ -3,7 +3,7 @@ package ttv.migami.jeg.vehicle.client.overlay;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -17,10 +17,11 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import ttv.migami.jeg.Reference;
 import ttv.migami.jeg.client.KeyBindings;
 import ttv.migami.jeg.client.util.ScreenProjection;
+import ttv.migami.jeg.util.MthCompat;
 import ttv.migami.jeg.vehicle.client.VehicleClientState;
 import ttv.migami.jeg.vehicle.data.subdata.VehicleType;
 import ttv.migami.jeg.vehicle.entity.base.VehicleEntity;
@@ -94,7 +95,7 @@ public final class VehicleHudOverlay {
 
     // HIGH: a held gun cancels the crosshair layer for its own HUD; at equal priority that could skip the whole vehicle HUD.
     @SubscribeEvent(priority = EventPriority.HIGH)
-    public static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
+    public static void onRenderGuiLayer(RenderHudLayerEvent.Pre event) {
         if (event.getName() == null) {
             return;
         }
@@ -156,7 +157,7 @@ public final class VehicleHudOverlay {
         }
         int width = guiGraphics.guiWidth();
         int y = guiGraphics.guiHeight() - 80;
-        float healthRatio = vehicle.maxVehicleHealth() <= 0.0F ? 0.0F : Mth.clamp(vehicle.vehicleHealth() / vehicle.maxVehicleHealth(), 0.0F, 1.0F);
+        float healthRatio = vehicle.maxVehicleHealth() <= 0.0F ? 0.0F : MthCompat.clamp(vehicle.vehicleHealth() / vehicle.maxVehicleHealth(), 0.0F, 1.0F);
         int barWidth = 60;
         int x = width / 2 - barWidth / 2;
 
@@ -168,7 +169,7 @@ public final class VehicleHudOverlay {
         guiGraphics.text(minecraft.font, health, (width - minecraft.font.width(health)) / 2, y + 11, 0xFFE6E6E6);
         int lineY = y + 22;
         if (vehicle.maxVehicleEnergy() > 0) {
-            float energyRatio = Mth.clamp((float) vehicle.vehicleEnergy() / (float) vehicle.maxVehicleEnergy(), 0.0F, 1.0F);
+            float energyRatio = MthCompat.clamp((float) vehicle.vehicleEnergy() / (float) vehicle.maxVehicleEnergy(), 0.0F, 1.0F);
             renderValueBar(guiGraphics, ENERGY_ICON, x - 12, lineY - 1, energyRatio);
             Component energy = Component.translatable("hud.jeg.vehicle.energy", vehicle.vehicleEnergy(), vehicle.maxVehicleEnergy());
             guiGraphics.text(minecraft.font, energy, (width - minecraft.font.width(energy)) / 2, lineY + 8, 0xFF8FC7FF);
@@ -223,11 +224,11 @@ public final class VehicleHudOverlay {
     }
 
     private static void renderValueBar(GuiGraphicsExtractor guiGraphics, Identifier icon, int x, int y, float ratio) {
-        int filled = Mth.clamp(Math.round(60.0F * ratio), 0, 60);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, icon, x, y, 0, 0, 10, 10, 10, 10);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, VALUE_FRAME, x + 11, y + 2, 0, 0, 60, 6, 120, 12, 120, 12);
+        int filled = MthCompat.clamp(Math.round(60.0F * ratio), 0, 60);
+        guiGraphics.blit(GuiPipeline.TEXTURED, icon, x, y, 0, 0, 10, 10, 10, 10);
+        guiGraphics.blit(GuiPipeline.TEXTURED, VALUE_FRAME, x + 11, y + 2, 0, 0, 60, 6, 120, 12, 120, 12);
         if (filled > 0) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, VALUE_BAR, x + 11, y + 2, 0, 0, filled, 6, 60, 6);
+            guiGraphics.blit(GuiPipeline.TEXTURED, VALUE_BAR, x + 11, y + 2, 0, 0, filled, 6, 60, 6);
         }
     }
 
@@ -278,7 +279,7 @@ public final class VehicleHudOverlay {
             int y = height - frameIndex * 18 - 20;
             Identifier icon = weaponIcon(weapons.get(index).weaponId());
             swAlpha = index == selected ? 1.0F : 0.35F;
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WEAPON_FRAMES[Math.min(displayIndex, WEAPON_FRAMES.length - 1)], x, y, 0.0F, 0.0F, 75, 16, 75, 16);
+            guiGraphics.blit(GuiPipeline.TEXTURED, WEAPON_FRAMES[Math.min(displayIndex, WEAPON_FRAMES.length - 1)], x, y, 0.0F, 0.0F, 75, 16, 75, 16);
             if (icon != null) {
                 blitWeaponIcon(guiGraphics, icon, x, y);
             } else {
@@ -296,7 +297,7 @@ public final class VehicleHudOverlay {
                 guiGraphics.text(minecraft.font, slotNumber, width - 20 - minecraft.font.width(slotNumber), y + 5, 0xFFFFFFFF, false);
             }
             if (index == selected) {
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WEAPON_SELECTED, width - 95, y + 4, 0.0F, 0.0F, 8, 8, 8, 8);
+                guiGraphics.blit(GuiPipeline.TEXTURED, WEAPON_SELECTED, width - 95, y + 4, 0.0F, 0.0F, 8, 8, 8, 8);
             }
             frameIndex++;
         }
@@ -402,7 +403,7 @@ public final class VehicleHudOverlay {
     }
 
     private static void blitWeaponIcon(GuiGraphicsExtractor guiGraphics, Identifier icon, int x, int y) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, icon, x, y, 0, 0, WEAPON_ICON_WIDTH, WEAPON_ICON_HEIGHT, WEAPON_ICON_TEXTURE_WIDTH, WEAPON_ICON_TEXTURE_HEIGHT, WEAPON_ICON_TEXTURE_WIDTH, WEAPON_ICON_TEXTURE_HEIGHT);
+        guiGraphics.blit(GuiPipeline.TEXTURED, icon, x, y, 0, 0, WEAPON_ICON_WIDTH, WEAPON_ICON_HEIGHT, WEAPON_ICON_TEXTURE_WIDTH, WEAPON_ICON_TEXTURE_HEIGHT, WEAPON_ICON_TEXTURE_WIDTH, WEAPON_ICON_TEXTURE_HEIGHT);
     }
 
     private static void renderWeaponNumber(GuiGraphicsExtractor guiGraphics, int number, int rightX, int y) {
@@ -421,7 +422,7 @@ public final class VehicleHudOverlay {
     }
 
     private static void blitWeaponDigit(GuiGraphicsExtractor guiGraphics, int digit, int x, int y) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WEAPON_NUMBER, x, y, digit * 20, 0, 5, 8, 20, 30, 300, 30);
+        guiGraphics.blit(GuiPipeline.TEXTURED, WEAPON_NUMBER, x, y, digit * 20, 0, 5, 8, 20, 30, 300, 30);
     }
 
     private static void renderReticle(GuiGraphicsExtractor guiGraphics, VehicleEntity vehicle) {
@@ -611,18 +612,18 @@ public final class VehicleHudOverlay {
             float y = (float) screen.y;
             boolean isLockTarget = target.getId() == lockTargetId;
             if (isLockTarget && locked) {
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, FRAME_LOCK, Mth.floor(x) - 12, Mth.floor(y) - 12, 0, 0, 24, 24, 24, 24);
+                guiGraphics.blit(GuiPipeline.TEXTURED, FRAME_LOCK, Mth.floor(x) - 12, Mth.floor(y) - 12, 0, 0, 24, 24, 24, 24);
             } else if (isLockTarget && seeking && seekTicks > 0) {
-                float lockOffset = Mth.clamp((seekTime - seekTicks) * (20.0F / seekTime), 0.0F, 20.0F);
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, LOCK_IND_1, Mth.floor(x) - 12, Mth.floor(y - lockOffset) - 12, 0, 0, 24, 24, 24, 24);
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, LOCK_IND_2, Mth.floor(x) - 12, Mth.floor(y + lockOffset) - 12, 0, 0, 24, 24, 24, 24);
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, LOCK_IND_3, Mth.floor(x - lockOffset) - 12, Mth.floor(y) - 12, 0, 0, 24, 24, 24, 24);
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, LOCK_IND_4, Mth.floor(x + lockOffset) - 12, Mth.floor(y) - 12, 0, 0, 24, 24, 24, 24);
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, FRAME_TARGET, Mth.floor(x) - 12, Mth.floor(y) - 12, 0, 0, 24, 24, 24, 24);
+                float lockOffset = MthCompat.clamp((seekTime - seekTicks) * (20.0F / seekTime), 0.0F, 20.0F);
+                guiGraphics.blit(GuiPipeline.TEXTURED, LOCK_IND_1, Mth.floor(x) - 12, Mth.floor(y - lockOffset) - 12, 0, 0, 24, 24, 24, 24);
+                guiGraphics.blit(GuiPipeline.TEXTURED, LOCK_IND_2, Mth.floor(x) - 12, Mth.floor(y + lockOffset) - 12, 0, 0, 24, 24, 24, 24);
+                guiGraphics.blit(GuiPipeline.TEXTURED, LOCK_IND_3, Mth.floor(x - lockOffset) - 12, Mth.floor(y) - 12, 0, 0, 24, 24, 24, 24);
+                guiGraphics.blit(GuiPipeline.TEXTURED, LOCK_IND_4, Mth.floor(x + lockOffset) - 12, Mth.floor(y) - 12, 0, 0, 24, 24, 24, 24);
+                guiGraphics.blit(GuiPipeline.TEXTURED, FRAME_TARGET, Mth.floor(x) - 12, Mth.floor(y) - 12, 0, 0, 24, 24, 24, 24);
             } else if (isLockTarget) {
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, FRAME_TARGET_TRIANGLE, Mth.floor(x) - 12, Mth.floor(y) - 12, 0, 0, 24, 24, 24, 24);
+                guiGraphics.blit(GuiPipeline.TEXTURED, FRAME_TARGET_TRIANGLE, Mth.floor(x) - 12, Mth.floor(y) - 12, 0, 0, 24, 24, 24, 24);
             } else {
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, FRAME_GREEN, Mth.floor(x) - 12, Mth.floor(y) - 12, 0, 0, 24, 24, 24, 24);
+                guiGraphics.blit(GuiPipeline.TEXTURED, FRAME_GREEN, Mth.floor(x) - 12, Mth.floor(y) - 12, 0, 0, 24, 24, 24, 24);
             }
         }
     }
@@ -692,7 +693,7 @@ public final class VehicleHudOverlay {
             Component name = passenger == null ? Component.literal("---") : passenger.getName();
             String number = "[" + (seat + 1) + "]";
             guiGraphics.text(minecraft.font, number, 25 - minecraft.font.width(number), y, 0xFF66FF00);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, seat == 0 ? DRIVER_ICON : PASSENGER_ICON, 30, y, 0.0F, 0.0F, 8, 8, 8, 8);
+            guiGraphics.blit(GuiPipeline.TEXTURED, seat == 0 ? DRIVER_ICON : PASSENGER_ICON, 30, y, 0.0F, 0.0F, 8, 8, 8, 8);
             guiGraphics.text(minecraft.font, name, 42, y, 0xFF66FF00);
         }
     }
@@ -710,8 +711,8 @@ public final class VehicleHudOverlay {
             int addH = (screenWidth / screenHeight) * 27;
             preciseBlit(guiGraphics, LAND_FRAME, -addW / 2.0F, -addH / 2.0F, screenWidth + addW, screenHeight + addH, 0.0F, 0.0F, 1920.0F, 1080.0F, 1920.0F, 1080.0F);
             int compassOffset = Mth.floor(128.0F + 64.0F / 45.0F * minecraft.player.getYRot());
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, COMPASS, screenWidth / 2 - 128, 10, compassOffset, 0.0F, 256, 16, 1024, 32);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ROLL_INDICATOR, screenWidth / 2 - 8, 30, 0.0F, 0.0F, 16, 16, 16, 16);
+            guiGraphics.blit(GuiPipeline.TEXTURED, COMPASS, screenWidth / 2 - 128, 10, compassOffset, 0.0F, 256, 16, 1024, 32);
+            guiGraphics.blit(GuiPipeline.TEXTURED, ROLL_INDICATOR, screenWidth / 2 - 8, 30, 0.0F, 0.0F, 16, 16, 16, 16);
         }
 
         if (vehicle.vehicleData().defaults().vehicleType() != VehicleType.LAND) {
@@ -720,7 +721,7 @@ public final class VehicleHudOverlay {
 
         int x = guiGraphics.guiWidth() / 2 + 96;
         int y = guiGraphics.guiHeight() - 72;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, LAND_LINE, guiGraphics.guiWidth() / 2 - 64, guiGraphics.guiHeight() - 56, 0.0F, 0.0F, 128, 1, 128, 1);
+        guiGraphics.blit(GuiPipeline.TEXTURED, LAND_LINE, guiGraphics.guiWidth() / 2 - 64, guiGraphics.guiHeight() - 56, 0.0F, 0.0F, 128, 1, 128, 1);
         blitVehiclePart(guiGraphics, LAND_BODY, x, y, vehicle.vehicleHealth() <= vehicle.maxVehicleHealth() * 0.35F);
         blitVehiclePart(guiGraphics, LAND_LEFT_WHEEL, x, y, vehicle.isLeftWheelDamaged());
         blitVehiclePart(guiGraphics, LAND_RIGHT_WHEEL, x, y, vehicle.isRightWheelDamaged());
@@ -770,7 +771,7 @@ public final class VehicleHudOverlay {
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(x, y);
         guiGraphics.pose().scale(width / pixelsWide, height / pixelsHigh);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0, uOffset, vOffset, pixelsWide, pixelsHigh, Math.round(uWidth), Math.round(vHeight), Math.round(textureWidth), Math.round(textureHeight), color);
+        guiGraphics.blit(GuiPipeline.TEXTURED, texture, 0, 0, uOffset, vOffset, pixelsWide, pixelsHigh, Math.round(uWidth), Math.round(vHeight), Math.round(textureWidth), Math.round(textureHeight), color);
         guiGraphics.pose().popMatrix();
     }
 
@@ -779,7 +780,7 @@ public final class VehicleHudOverlay {
     }
 
     private static void blitVehiclePart(GuiGraphicsExtractor guiGraphics, Identifier texture, int x, int y, boolean damaged) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
+        guiGraphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
     }
 
     private static float swAlpha = 1;
@@ -825,7 +826,7 @@ public final class VehicleHudOverlay {
     private static void swValueBar(GuiGraphicsExtractor gui, Identifier icon, int y, float ratio) {
         preciseBlit(gui,icon,10,y,8,8,0,0,8,8,8,8);
         preciseBlit(gui,VALUE_FRAME,20,y+1,60,6,0,0,60,6,60,6);
-        int fill=(int)(60*Mth.clamp(ratio,0,1));
+        int fill=(int)(60*MthCompat.clamp(ratio,0,1));
         if(fill>0) preciseBlit(gui,VALUE_BAR,20,y+1,fill,6,0,0,fill,6,60,6);
     }
 
@@ -847,7 +848,7 @@ public final class VehicleHudOverlay {
             previousAnimatedWeapon=animatedWeapon<0?selected:animatedWeapon;
             animatedWeapon=selected; weaponChangedAt=now;
         }
-        float time=Mth.clamp((now-weaponChangedAt)/300_000_000.0F,0,1);
+        float time=MthCompat.clamp((now-weaponChangedAt)/300_000_000.0F,0,1);
         float ease=(float)Math.sqrt(1-(time-1)*(time-1));
         int w=gui.guiWidth(),h=gui.guiHeight();
         for(int i=indexes.size()-1;i>=0;i--) {
@@ -933,7 +934,7 @@ public final class VehicleHudOverlay {
     }
     private static int swPartColor(int color,float health) {
         // SW interpolates hue in HSV toward red; these HUD colors have full saturation/value.
-        float ratio = ((int) (100 - Mth.clamp(health,0,1) * 100)) / 100F;
+        float ratio = ((int) (100 - MthCompat.clamp(health,0,1) * 100)) / 100F;
         float hue = (color & 0xFFFFFF) == 0xFFC700 ? 199F / 1530F : .26666667F;
         return 0xFF000000 | Mth.hsvToRgb(hue * (1-ratio), 1, 1);
     }
