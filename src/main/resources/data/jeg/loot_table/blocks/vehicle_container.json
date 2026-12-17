@@ -2,19 +2,21 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "rolls": 1,
+      "rolls": 1.0,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "jeg:vehicle_container"
         }
       ],
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
-      "modifier": [
+      "conditions": [
         {
-          "type": "minecraft:copy_components",
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "functions": [
+        {
+          "function": "minecraft:copy_components",
           "source": "block_entity",
           "include": [
             "minecraft:block_entity_data"
