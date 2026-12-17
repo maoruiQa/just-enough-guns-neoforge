@@ -47,9 +47,10 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import com.mojang.renderpearl.api.commands.GpuFence;
+import com.mojang.renderpearl.api.device.GpuDevice;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.lwjgl.opengl.GL11;
 import ttv.migami.jeg.Config;
 import ttv.migami.jeg.Reference;
 import ttv.migami.jeg.client.audio.StunRingingSound;
@@ -610,8 +611,11 @@ public final class GunClientEvents {
         }
 
         Runnable finish = () -> {
-            if (org.lwjgl.opengl.GL.getCapabilities() != null) {
-                GL11.glFinish();
+            GpuDevice device = RenderSystem.tryGetDevice();
+            if (device != null) {
+                try (GpuFence fence = device.createCommandEncoder().createFence()) {
+                    fence.awaitCompletion(1_000_000_000L);
+                }
             }
         };
 

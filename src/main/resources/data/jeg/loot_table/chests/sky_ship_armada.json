@@ -4,8 +4,8 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 2,
-        "max": 3
+        "min": 2.0,
+        "max": 3.0
       },
       "entries": [
         {
@@ -16,13 +16,13 @@
           "type": "minecraft:item",
           "name": "minecraft:iron_ingot",
           "weight": 6,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 3,
-                "max": 6
+                "min": 3.0,
+                "max": 6.0
               }
             }
           ]
@@ -31,9 +31,9 @@
           "type": "minecraft:item",
           "name": "minecraft:iron_block",
           "weight": 1,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": 1
             }
           ]
@@ -42,13 +42,13 @@
           "type": "minecraft:item",
           "name": "minecraft:gold_ingot",
           "weight": 4,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
-                "max": 5
+                "min": 2.0,
+                "max": 5.0
               }
             }
           ]
@@ -57,9 +57,9 @@
           "type": "minecraft:item",
           "name": "minecraft:gold_block",
           "weight": 1,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": 1
             }
           ]
@@ -68,13 +68,13 @@
           "type": "minecraft:item",
           "name": "minecraft:emerald",
           "weight": 3,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
+                "min": 1.0,
+                "max": 3.0
               }
             }
           ]
@@ -83,13 +83,13 @@
           "type": "minecraft:item",
           "name": "minecraft:diamond",
           "weight": 1,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
+                "min": 1.0,
+                "max": 2.0
               }
             }
           ]
@@ -98,13 +98,13 @@
           "type": "minecraft:item",
           "name": "minecraft:experience_bottle",
           "weight": 4,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
-                "max": 5
+                "min": 2.0,
+                "max": 5.0
               }
             }
           ]
@@ -113,13 +113,13 @@
           "type": "minecraft:item",
           "name": "minecraft:lapis_lazuli",
           "weight": 5,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 6,
-                "max": 12
+                "min": 6.0,
+                "max": 12.0
               }
             }
           ]
@@ -128,9 +128,9 @@
           "type": "minecraft:item",
           "name": "minecraft:ender_pearl",
           "weight": 2,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": 1
             }
           ]
@@ -140,8 +140,8 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 1,
-        "max": 2
+        "min": 1.0,
+        "max": 2.0
       },
       "entries": [
         {
@@ -152,13 +152,13 @@
           "type": "minecraft:item",
           "name": "minecraft:book",
           "weight": 3,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:enchant_with_levels",
+              "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 15,
-                "max": 25
+                "min": 15.0,
+                "max": 25.0
               },
               "treasure": false
             }
@@ -168,9 +168,9 @@
           "type": "minecraft:item",
           "name": "minecraft:iron_chestplate",
           "weight": 2,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:enchant_randomly",
+              "function": "minecraft:enchant_randomly",
               "enchantments": [
                 "minecraft:protection",
                 "minecraft:projectile_protection",
@@ -184,9 +184,9 @@
           "type": "minecraft:item",
           "name": "minecraft:iron_leggings",
           "weight": 2,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:enchant_randomly",
+              "function": "minecraft:enchant_randomly",
               "enchantments": [
                 "minecraft:protection",
                 "minecraft:projectile_protection",
@@ -200,9 +200,9 @@
           "type": "minecraft:item",
           "name": "minecraft:iron_helmet",
           "weight": 2,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:enchant_randomly",
+              "function": "minecraft:enchant_randomly",
               "enchantments": [
                 "minecraft:protection",
                 "minecraft:projectile_protection",
@@ -216,9 +216,9 @@
           "type": "minecraft:item",
           "name": "minecraft:iron_boots",
           "weight": 2,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:enchant_randomly",
+              "function": "minecraft:enchant_randomly",
               "enchantments": [
                 "minecraft:feather_falling",
                 "minecraft:protection",
@@ -231,13 +231,13 @@
           "type": "minecraft:item",
           "name": "minecraft:crossbow",
           "weight": 1,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:enchant_with_levels",
+              "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 18,
-                "max": 24
+                "min": 18.0,
+                "max": 24.0
               },
               "treasure": false
             }
@@ -247,13 +247,13 @@
           "type": "minecraft:item",
           "name": "minecraft:shield",
           "weight": 2,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:enchant_with_levels",
+              "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 12,
-                "max": 20
+                "min": 12.0,
+                "max": 20.0
               },
               "treasure": false
             }
@@ -264,8 +264,8 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 1,
-        "max": 2
+        "min": 1.0,
+        "max": 2.0
       },
       "entries": [
         {
@@ -276,13 +276,13 @@
           "type": "minecraft:item",
           "name": "jeg:repair_kit",
           "weight": 4,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
+                "min": 1.0,
+                "max": 2.0
               }
             }
           ]
@@ -291,13 +291,13 @@
           "type": "minecraft:item",
           "name": "jeg:rifle_ammo",
           "weight": 3,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 12,
-                "max": 40
+                "min": 12.0,
+                "max": 40.0
               }
             }
           ]
@@ -306,13 +306,13 @@
           "type": "minecraft:item",
           "name": "jeg:pistol_ammo",
           "weight": 3,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 12,
-                "max": 40
+                "min": 12.0,
+                "max": 40.0
               }
             }
           ]
@@ -321,32 +321,34 @@
           "type": "minecraft:item",
           "name": "jeg:rocket",
           "weight": 1,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 3,
-                "max": 10
+                "min": 3.0,
+                "max": 10.0
               }
             }
           ],
-          "condition": {
-            "type": "minecraft:random_chance",
-            "chance": 0.12
-          }
+          "conditions": [
+            {
+              "condition": "minecraft:random_chance",
+              "chance": 0.12
+            }
+          ]
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:arrow",
           "weight": 3,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 8,
-                "max": 18
+                "min": 8.0,
+                "max": 18.0
               }
             }
           ]
@@ -355,13 +357,13 @@
           "type": "minecraft:item",
           "name": "minecraft:golden_carrot",
           "weight": 3,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
-                "max": 4
+                "min": 2.0,
+                "max": 4.0
               }
             }
           ]
@@ -379,9 +381,9 @@
           "type": "minecraft:item",
           "name": "jeg:bulletproof_helmet_iv",
           "weight": 3,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": 1
             }
           ]
@@ -390,9 +392,9 @@
           "type": "minecraft:item",
           "name": "jeg:bulletproof_vest_iv",
           "weight": 3,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": 1
             }
           ]
@@ -401,9 +403,9 @@
           "type": "minecraft:item",
           "name": "jeg:bulletproof_helmet_v",
           "weight": 2,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": 1
             }
           ]
@@ -412,9 +414,9 @@
           "type": "minecraft:item",
           "name": "jeg:bulletproof_vest_v",
           "weight": 2,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": 1
             }
           ]
@@ -423,9 +425,9 @@
           "type": "minecraft:item",
           "name": "jeg:bulletproof_helmet_vi",
           "weight": 1,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": 1
             }
           ]
@@ -434,9 +436,9 @@
           "type": "minecraft:item",
           "name": "jeg:bulletproof_vest_vi",
           "weight": 1,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": 1
             }
           ]

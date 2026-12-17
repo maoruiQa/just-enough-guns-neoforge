@@ -8,14 +8,25 @@
           "type": "minecraft:item",
           "name": "jeg:repair_kit",
           "weight": 3,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
+                "min": 1.0,
+                "max": 2.0
               }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jeg:flare_gun",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 1
             }
           ]
         },
@@ -23,13 +34,13 @@
           "type": "minecraft:item",
           "name": "minecraft:golden_apple",
           "weight": 2,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
+                "min": 1.0,
+                "max": 2.0
               }
             }
           ]
@@ -38,13 +49,13 @@
           "type": "minecraft:item",
           "name": "minecraft:diamond",
           "weight": 2,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 3,
-                "max": 6
+                "min": 3.0,
+                "max": 6.0
               }
             }
           ]
@@ -53,13 +64,13 @@
           "type": "minecraft:item",
           "name": "minecraft:emerald",
           "weight": 3,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 6,
-                "max": 12
+                "min": 6.0,
+                "max": 12.0
               }
             }
           ]
@@ -74,21 +85,21 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 3,
-        "max": 4
+        "min": 3.0,
+        "max": 4.0
       },
       "entries": [
         {
           "type": "minecraft:item",
           "name": "jeg:rifle_ammo",
           "weight": 4,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 12,
-                "max": 40
+                "min": 12.0,
+                "max": 40.0
               }
             }
           ]
@@ -97,13 +108,13 @@
           "type": "minecraft:item",
           "name": "jeg:pistol_ammo",
           "weight": 4,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 12,
-                "max": 40
+                "min": 12.0,
+                "max": 40.0
               }
             }
           ]
@@ -112,13 +123,13 @@
           "type": "minecraft:item",
           "name": "jeg:shotgun_shell",
           "weight": 3,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 3,
-                "max": 12
+                "min": 3.0,
+                "max": 12.0
               }
             }
           ]
@@ -127,13 +138,28 @@
           "type": "minecraft:item",
           "name": "jeg:grenade",
           "weight": 2,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 3,
-                "max": 6
+                "min": 3.0,
+                "max": 6.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jeg:c4_bomb",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
               }
             }
           ]
@@ -147,9 +173,9 @@
           "type": "minecraft:item",
           "name": "jeg:bulletproof_vest_v",
           "weight": 3,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": 1
             }
           ]
@@ -158,9 +184,9 @@
           "type": "minecraft:item",
           "name": "jeg:bulletproof_helmet_v",
           "weight": 3,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": 1
             }
           ]
@@ -169,9 +195,9 @@
           "type": "minecraft:item",
           "name": "jeg:bulletproof_vest_vi",
           "weight": 2,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": 1
             }
           ]
@@ -180,9 +206,9 @@
           "type": "minecraft:item",
           "name": "jeg:bulletproof_helmet_vi",
           "weight": 2,
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": 1
             }
           ]
@@ -201,6 +227,16 @@
           "type": "minecraft:item",
           "name": "jeg:rocket_launcher",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jeg:custom_smg",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jeg:pump_shotgun",
+          "weight": 2
         },
         {
           "type": "minecraft:item",

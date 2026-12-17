@@ -3,42 +3,43 @@
   "pools": [
     {
       "bonus_rolls": 0.0,
-      "rolls": 1,
+      "rolls": 1.0,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "jeg:pistol_ammo",
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 8,
-                "max": 16
+                "min": 8.0,
+                "max": 16.0
               }
             },
             {
-              "type": "minecraft:enchanted_count_increase",
-              "count": {
+              "function": "minecraft:looting_enchant",
+              "value": {
                 "type": "minecraft:uniform",
-                "min": 0,
-                "max": 4
-              },
-              "enchantment": "minecraft:looting"
+                "min": 0.0,
+                "max": 4.0
+              }
             }
           ]
         }
       ],
-      "condition": {
-        "type": "minecraft:killed_by_player"
-      }
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        }
+      ]
     },
     {
       "bonus_rolls": 0.0,
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 0,
-        "max": 2
+        "min": 0.0,
+        "max": 2.0
       },
       "entries": [
         {
@@ -46,13 +47,13 @@
           "name": "minecraft:phantom_membrane"
         }
       ],
-      "modifier": [
+      "functions": [
         {
-          "type": "minecraft:enchanted_count_increase",
-          "count": 1,
-          "enchantment": "minecraft:looting"
+          "function": "minecraft:looting_enchant",
+          "value": 1.0
         }
       ]
     }
   ]
 }
+
